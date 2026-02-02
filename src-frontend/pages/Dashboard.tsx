@@ -1,13 +1,12 @@
 import AddIcon from '@mui/icons-material/Add';
-import { Box, Card, CardContent, CircularProgress, Fab, MenuItem, Select, Typography, useTheme } from '@mui/material';
+import { Box, CircularProgress, Fab, Typography, useTheme } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ExpenseBreakdown, RecentTransactions, SummaryCards } from '../components/dashboard';
+import { DashboardHeader, ExpenseBreakdown, RecentTransactions, SummaryCards } from '../components/dashboard';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { getDashboardSummary } from '../redux/slices/dashboard/asyncReducers';
 import { selectDashboardSummary, selectGetDashboardSummaryInfo } from '../redux/slices/dashboard/dashboardSlice';
 import { FetchState } from '../redux/types';
-import { formatAmount } from '../utils';
 
 /**
  * Dashboard page - Main view with balance, expense breakdown, and recent transactions
@@ -96,19 +95,6 @@ export const Dashboard = () => {
 		}));
 	}, [summary, theme]);
 
-	// Generate month options (last 12 months)
-	const monthOptions = useMemo(() => {
-		const options = [];
-		const now = new Date();
-		for (let i = 0; i < 12; i++) {
-			const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
-			const value = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-			const label = date.toLocaleDateString('en', { month: 'long', year: 'numeric' });
-			options.push({ value, label });
-		}
-		return options;
-	}, []);
-
 	// Loading state
 	if (summaryInfo.status === FetchState.LOADING) {
 		return (
@@ -132,41 +118,11 @@ export const Dashboard = () => {
 	return (
 		<Box sx={{ pb: 2 }}>
 			{/* Header with balance and month selector */}
-			<Box sx={{ mb: 2 }}>
-				<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-					<Typography variant="h4" fontWeight={700}>
-						{t('dashboard.title')}
-					</Typography>
-					<AddIcon sx={{ fontSize: 28, color: 'text.primary', cursor: 'pointer' }} />
-				</Box>
-
-				<Card elevation={2}>
-					<CardContent>
-						<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-							<Box>
-								<Typography variant="body2" color="text.secondary" gutterBottom>
-									{t('dashboard.totalBalance')}
-								</Typography>
-								<Typography variant="h3" fontWeight={700}>
-									{formatAmount(summaryData.totalBalance)}
-								</Typography>
-							</Box>
-							<Select
-								value={selectedMonth}
-								onChange={(e) => setSelectedMonth(e.target.value)}
-								size="small"
-								sx={{ minWidth: 150 }}
-							>
-								{monthOptions.map((option) => (
-									<MenuItem key={option.value} value={option.value}>
-										{option.label}
-									</MenuItem>
-								))}
-							</Select>
-						</Box>
-					</CardContent>
-				</Card>
-			</Box>
+			<DashboardHeader
+				totalBalance={summaryData.totalBalance}
+				selectedMonth={selectedMonth}
+				onMonthChange={setSelectedMonth}
+			/>
 
 			{/* Summary Cards */}
 			<Box sx={{ mb: 2 }}>
