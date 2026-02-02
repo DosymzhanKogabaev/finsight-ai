@@ -32,7 +32,7 @@ export const SignIn = () => {
 
 		try {
 			await dispatch(loginUser({ email, password })).unwrap();
-			navigate(MainRoutes.PROFILE);
+			navigate(MainRoutes.DASHBOARD);
 		} catch (err: any) {
 			setError(getErrorMessage(err));
 		} finally {

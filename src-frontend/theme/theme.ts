@@ -75,27 +75,27 @@ export const createTheme = (mode: ThemeMode) => {
 				].join(','),
 				h1: {
 					fontWeight: 700,
-					fontSize: '2.5rem',
+					fontSize: '2rem',
 				},
 				h2: {
 					fontWeight: 600,
-					fontSize: '2rem',
+					fontSize: '1.75rem',
 				},
 				h3: {
 					fontWeight: 600,
-					fontSize: '1.75rem',
+					fontSize: '1.5rem',
 				},
 				h4: {
 					fontWeight: 600,
-					fontSize: '1.5rem',
+					fontSize: '1.25rem',
 				},
 				h5: {
 					fontWeight: 500,
-					fontSize: '1.25rem',
+					fontSize: '1rem',
 				},
 				h6: {
 					fontWeight: 500,
-					fontSize: '1rem',
+					fontSize: '0.875rem',
 				},
 			},
 			shape: {

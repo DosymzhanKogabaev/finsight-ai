@@ -119,8 +119,9 @@ export class ApiClient {
 					error = { message: responseText };
 				}
 
-				// Handle 401 Unauthorized
-				if (response.status === 401) {
+				// Handle 401 Unauthorized - but ONLY for authenticated requests
+				// Public endpoints (login, register) should not trigger token refresh
+				if (response.status === 401 && useAccessToken) {
 					const refreshToken = selectRefreshToken(store.getState());
 
 					if (refreshToken && !this.isRefreshing) {
@@ -131,17 +132,72 @@ export class ApiClient {
 							this.isRefreshing = false;
 							// Logout user
 							store.dispatch(logout());
+							throw new ErrorStatusCode('Session expired', 'UnauthorizedException', 401);
 						} else {
 							// Refresh token is valid, try to refresh access token
 							try {
 								await store.dispatch(refreshAccessToken({ refresh_token: refreshToken })).unwrap();
 								this.isRefreshing = false;
+								
+								// Token refreshed successfully, retry the original request
+								const newAccessToken = selectAccessToken(store.getState());
+								if (newAccessToken) {
+									headers = {
+										...headers,
+										Authorization: buildAuthorizationHeader(newAccessToken),
+									};
+									
+									const retryFetchOptions: RequestInit = {
+										...options,
+										headers,
+										method: requestType,
+										body: body as BodyInit,
+									};
+									
+									// Retry the request
+									const retryResponse = await fetch(finalUrl, retryFetchOptions);
+									
+									if (!retryResponse.ok) {
+										const retryResponseText = await retryResponse.text();
+										let retryError: any;
+										try {
+											retryError = JSON.parse(retryResponseText);
+										} catch {
+											retryError = { message: retryResponseText };
+										}
+										
+										// If still 401 after refresh, logout
+										if (retryResponse.status === 401) {
+											store.dispatch(logout());
+											throw new ErrorStatusCode('Session expired', 'UnauthorizedException', 401);
+										}
+										
+										throw new ErrorStatusCode(
+											retryError.detail || retryError.message || retryError.error || retryResponse.statusText,
+											retryError.error || retryResponse.statusText,
+											retryResponse.status
+										);
+									}
+									
+									const contentType = retryResponse.headers.get('content-type');
+									if (!contentType || !contentType.includes('application/json')) {
+										return {} as T;
+									}
+									
+									const responseData = await retryResponse.json();
+									return responseData as T;
+								}
 							} catch (refreshError) {
 								this.isRefreshing = false;
 								// Clear user state on refresh failure
 								store.dispatch(logout());
+								throw new ErrorStatusCode('Session expired', 'UnauthorizedException', 401);
 							}
 						}
+					} else {
+						// No refresh token or already refreshing
+						store.dispatch(logout());
+						throw new ErrorStatusCode('Session expired', 'UnauthorizedException', 401);
 					}
 				}
 

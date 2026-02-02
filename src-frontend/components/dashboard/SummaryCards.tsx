@@ -26,11 +26,13 @@ export const SummaryCards = ({ income, expenses, currency = '₸' }: SummaryCard
 
 	const formatChange = (change: number) => {
 		const sign = change >= 0 ? '+' : '';
+
 		return `${sign}${change}%`;
 	};
 
 	const getCardColor = (type: 'income' | 'expense') => {
 		if (type === 'income') return theme.palette.success.main;
+
 		return theme.palette.error.main;
 	};
 
@@ -65,7 +67,7 @@ export const SummaryCards = ({ income, expenses, currency = '₸' }: SummaryCard
 
 					<Typography
 						color="text.primary"
-						variant={formattedAmount.length > 15 ? 'h4' : formattedAmount.length > 10 ? 'h3' : 'h2'}
+						variant={formattedAmount.length > 15 ? 'h5' : formattedAmount.length > 10 ? 'h4' : 'h3'}
 						sx={{
 							mb: 0.5,
 							overflow: 'hidden',

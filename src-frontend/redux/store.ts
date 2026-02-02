@@ -1,5 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 import categoriesReducer from './slices/categories/categoriesSlice';
+import dashboardReducer from './slices/dashboard/dashboardSlice';
 import transactionsReducer from './slices/transactions/transactionsSlice';
 import { onStoreChanged } from './slices/user/storage';
 import userReducer from './slices/user/userSlice';
@@ -9,6 +10,7 @@ export const store = configureStore({
 		user: userReducer,
 		transactions: transactionsReducer,
 		categories: categoriesReducer,
+		dashboard: dashboardReducer,
 	},
 });
 

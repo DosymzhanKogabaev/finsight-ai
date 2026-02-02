@@ -48,7 +48,7 @@ export const SignUp = () => {
 					turnstile_token: turnstileToken,
 				})
 			).unwrap();
-			navigate(MainRoutes.PROFILE);
+			navigate(MainRoutes.DASHBOARD);
 		} catch (err: any) {
 			setError(getErrorMessage(err));
 		} finally {

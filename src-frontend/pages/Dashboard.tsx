@@ -1,12 +1,12 @@
 import AddIcon from '@mui/icons-material/Add';
-import { Box, Card, CardContent, Fab, MenuItem, Select, Typography, useTheme } from '@mui/material';
+import { Box, Card, CardContent, CircularProgress, Fab, MenuItem, Select, Typography, useTheme } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExpenseBreakdown, RecentTransactions, SummaryCards } from '../components/dashboard';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
-import { getCategories } from '../redux/slices/categories/asyncReducers';
-import { getTransactions } from '../redux/slices/transactions/asyncReducers';
-import { selectTransactions } from '../redux/slices/transactions/transactionsSlice';
+import { getDashboardSummary } from '../redux/slices/dashboard/asyncReducers';
+import { selectDashboardSummary, selectGetDashboardSummaryInfo } from '../redux/slices/dashboard/dashboardSlice';
+import { FetchState } from '../redux/types';
 import { formatAmount } from '../utils';
 
 /**
@@ -17,84 +17,73 @@ export const Dashboard = () => {
 	const theme = useTheme();
 	const dispatch = useAppDispatch();
 
-	const transactions = useAppSelector(selectTransactions);
+	const summary = useAppSelector(selectDashboardSummary);
+	const summaryInfo = useAppSelector(selectGetDashboardSummaryInfo);
 
 	const [selectedMonth, setSelectedMonth] = useState(() => {
 		const now = new Date();
 		return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 	});
 
-	// Fetch data on mount
+	// Fetch dashboard summary when month changes
 	useEffect(() => {
-		dispatch(getCategories());
-
-		// Get transactions for current month
-		const [year, month] = selectedMonth.split('-').map(Number);
-		const fromDate = new Date(year, month - 1, 1);
-		const toDate = new Date(year, month, 0, 23, 59, 59);
-
-		dispatch(
-			getTransactions({
-				from: Math.floor(fromDate.getTime() / 1000),
-				to: Math.floor(toDate.getTime() / 1000),
-				limit: 100,
-			}),
-		);
+		dispatch(getDashboardSummary(selectedMonth));
 	}, [dispatch, selectedMonth]);
 
-	// Calculate summary data
+	// Calculate summary data for cards
 	const summaryData = useMemo(() => {
-		const income = transactions.filter((t) => t.category.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+		if (!summary) {
+			return {
+				income: {
+					label: t('dashboard.income'),
+					amount: 0,
+					change: 0,
+					isPositive: true,
+					type: 'income' as const,
+				},
+				expenses: {
+					label: t('dashboard.expenses'),
+					amount: 0,
+					change: 0,
+					isPositive: true,
+					type: 'expense' as const,
+				},
+				totalBalance: 0,
+			};
+		}
 
-		const expenses = transactions.filter((t) => t.category.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+		// For expenses, lower is better, so isPositive logic is inverted
+		const expenseChangeIsPositive = summary.changes.expenses_percent <= 0;
 
-		// Mock percentage changes (in a real app, compare with previous period)
 		return {
 			income: {
 				label: t('dashboard.income'),
-				amount: income,
-				change: 12,
-				isPositive: true,
+				amount: summary.current_month.income,
+				change: summary.changes.income_percent,
+				isPositive: summary.changes.income_percent >= 0,
 				type: 'income' as const,
 			},
 			expenses: {
 				label: t('dashboard.expenses'),
-				amount: expenses,
-				change: -5,
-				isPositive: true,
+				amount: summary.current_month.expenses,
+				change: Math.abs(summary.changes.expenses_percent),
+				isPositive: expenseChangeIsPositive,
 				type: 'expense' as const,
 			},
-			totalBalance: income - expenses,
+			totalBalance: summary.current_month.net,
 		};
-	}, [transactions, t]);
+	}, [summary, t]);
 
-	// Calculate expense breakdown by category
+	// Transform expense breakdown for chart
 	const expenseBreakdown = useMemo(() => {
-		const expenseTransactions = transactions.filter((t) => t.category.type === 'expense');
+		if (!summary) return [];
 
-		// Group by category
-		const categoryTotals = expenseTransactions.reduce(
-			(acc, t) => {
-				if (!acc[t.category.id]) {
-					acc[t.category.id] = {
-						name: t.category.name,
-						value: 0,
-						color: t.category.color || theme.palette.primary.main,
-					};
-				}
-				acc[t.category.id].value += t.amount;
-				return acc;
-			},
-			{} as Record<number, { name: string; value: number; color: string }>,
-		);
-
-		return Object.values(categoryTotals);
-	}, [transactions, theme]);
-
-	// Get recent transactions (last 5)
-	const recentTransactions = useMemo(() => {
-		return [...transactions].sort((a, b) => b.occurred_at - a.occurred_at).slice(0, 5);
-	}, [transactions]);
+		return summary.expense_breakdown.map((item: any) => ({
+			name: item.category_name,
+			value: item.amount,
+			color: item.category_color || theme.palette.primary.main,
+		}));
+	}, [summary, theme]);
 
 	// Generate month options (last 12 months)
 	const monthOptions = useMemo(() => {
@@ -109,18 +98,38 @@ export const Dashboard = () => {
 		return options;
 	}, []);
 
+	// Loading state
+	if (summaryInfo.status === FetchState.LOADING) {
+		return (
+			<Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
+				<CircularProgress />
+			</Box>
+		);
+	}
+
+	// Error state
+	if (summaryInfo.status === FetchState.ERROR) {
+		return (
+			<Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
+				<Typography variant="h6" color="error">
+					{summaryInfo.error?.message || t('error.generic')}
+				</Typography>
+			</Box>
+		);
+	}
+
 	return (
-		<Box>
+		<Box sx={{ pb: 2 }}>
 			{/* Header with balance and month selector */}
-			<Box sx={{ mb: 1 }}>
-				<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-					<Typography variant="h1" fontWeight={700}>
+			<Box sx={{ mb: 2 }}>
+				<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+					<Typography variant="h4" fontWeight={700}>
 						{t('dashboard.title')}
 					</Typography>
 					<AddIcon sx={{ fontSize: 28, color: 'text.primary', cursor: 'pointer' }} />
 				</Box>
 
-				<Card elevation={4}>
+				<Card elevation={2}>
 					<CardContent>
 						<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
 							<Box>
@@ -128,7 +137,7 @@ export const Dashboard = () => {
 									{t('dashboard.totalBalance')}
 								</Typography>
 								<Typography variant="h3" fontWeight={700}>
-									{formatAmount(summaryData.totalBalance, {showSign: true})}
+									{formatAmount(summaryData.totalBalance)}
 								</Typography>
 							</Box>
 							<Select
@@ -149,20 +158,20 @@ export const Dashboard = () => {
 			</Box>
 
 			{/* Summary Cards */}
-			<Box sx={{ mb: 1 }}>
+			<Box sx={{ mb: 2 }}>
 				<SummaryCards income={summaryData.income} expenses={summaryData.expenses} />
 			</Box>
 
 			{/* Expense Breakdown Chart */}
 			{expenseBreakdown.length > 0 && (
-				<Box sx={{ mb: 1 }}>
+				<Box sx={{ mb: 2 }}>
 					<ExpenseBreakdown data={expenseBreakdown} />
 				</Box>
 			)}
 
 			{/* Recent Transactions */}
 			<Box>
-				<RecentTransactions transactions={recentTransactions} />
+				<RecentTransactions transactions={summary?.recent_transactions || []} />
 			</Box>
 
 			{/* Floating Action Button for adding transactions */}
