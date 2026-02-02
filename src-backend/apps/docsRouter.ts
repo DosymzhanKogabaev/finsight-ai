@@ -23,6 +23,12 @@ const API_APPS = {
 		icon: '📝',
 		pathPattern: '/api/transactions/', // Routes starting with this pattern belong to transactions
 	},
+	analytics: {
+		title: 'Finsight AI - Analytics API',
+		description: 'Analytics and dashboard summary endpoints with aggregated data',
+		icon: '📊',
+		pathPattern: '/api/analytics/', // Routes starting with this pattern belong to analytics
+	},
 	// Add more apps here as needed
 };
 
@@ -125,6 +131,11 @@ function filterPathsByApp(paths: any, appName: string): any {
 		} else if (appName === 'transactions') {
 			// For transactions, include transaction-related paths
 			if (path.includes('/transactions/')) {
+				filteredPaths[path] = pathItem;
+			}
+		} else if (appName === 'analytics') {
+			// For analytics, include analytics-related paths
+			if (path.includes('/analytics/')) {
 				filteredPaths[path] = pathItem;
 			}
 		}
