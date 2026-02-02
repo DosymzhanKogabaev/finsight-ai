@@ -1,4 +1,5 @@
 import stylisticTs from '@stylistic/eslint-plugin-ts';
+import prettierConfig from 'eslint-config-prettier';
 import reactPlugin from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
@@ -39,38 +40,7 @@ export default tseslint.config(
 					ignoreComments: true,
 				},
 			],
-			'object-curly-spacing': ['error', 'always'],
-			quotes: ['error', 'single'],
-			semi: ['error', 'always'],
-
-			// Правила для пробелов и пустых строк
-			'no-trailing-spaces': 'error',
-			'no-multiple-empty-lines': ['error', { max: 1, maxEOF: 0, maxBOF: 0 }],
-			'eol-last': ['error', 'always'],
 			'no-empty': ['error', { allowEmptyCatch: true }],
-			'padding-line-between-statements': ['error', { blankLine: 'always', prev: '*', next: 'return' }],
-
-			// Правила для переносов строк
-			'object-property-newline': ['error', { allowMultiplePropertiesPerLine: true }],
-
-			// React правила
-			'react/jsx-indent': ['error', 2],
-			'react/jsx-indent-props': ['error', 2],
-			'react/jsx-max-props-per-line': ['error', { maximum: 1, when: 'multiline' }],
-			'react/jsx-first-prop-new-line': ['error', 'multiline'],
-			'react/jsx-closing-bracket-location': ['error', 'line-aligned'],
-			'react/jsx-wrap-multilines': [
-				'error',
-				{
-					declaration: 'parens-new-line',
-					assignment: 'parens-new-line',
-					return: 'parens-new-line',
-					arrow: 'parens-new-line',
-					condition: 'parens-new-line',
-					logical: 'parens-new-line',
-					prop: 'ignore',
-				},
-			],
 
 			// React Hooks
 			'react-hooks/rules-of-hooks': 'error',
@@ -78,6 +48,9 @@ export default tseslint.config(
 
 			// React Refresh
 			'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+
+			// Disable all formatting rules - let Prettier handle formatting
+			...prettierConfig.rules,
 		},
 	},
 );
