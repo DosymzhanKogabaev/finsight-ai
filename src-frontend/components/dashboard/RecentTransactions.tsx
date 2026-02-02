@@ -16,7 +16,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { MainRoutes } from '../../routes/routes/main';
-import { formatTransactionAmount } from '../../utils';
+import { formatTransactionAmount, getCategoryIconComponent } from '../../utils';
 
 interface RecentTransactionsProps {
 	transactions: TransactionResponse[];
@@ -86,6 +86,10 @@ export const RecentTransactions = ({ transactions, currency = '₸' }: RecentTra
 					{transactions.map((transaction, index) => {
 						const isLast = index === transactions.length - 1;
 						const isIncome = transaction.category.type === 'income';
+						const IconComponent = getCategoryIconComponent(
+							transaction.category.icon,
+							transaction.category.type
+						);
 
 						return (
 							<Box key={transaction.id}>
@@ -98,7 +102,7 @@ export const RecentTransactions = ({ transactions, currency = '₸' }: RecentTra
 												height: 44,
 											}}
 										>
-											{transaction.category.icon || '💰'}
+											<IconComponent sx={{ fontSize: 24 }} />
 										</Avatar>
 									</ListItemAvatar>
 									<ListItemText

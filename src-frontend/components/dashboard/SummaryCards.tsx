@@ -9,6 +9,7 @@ interface SummaryCardData {
 	change: number; // Percentage change
 	isPositive: boolean;
 	type: 'income' | 'expense';
+	showChange?: boolean; // Whether to show the change indicator
 }
 
 interface SummaryCardsProps {
@@ -78,22 +79,24 @@ export const SummaryCards = ({ income, expenses, currency = '₸' }: SummaryCard
 						{formattedAmount}
 					</Typography>
 
-					<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-						{data.isPositive ? (
-							<ArrowUpwardIcon sx={{ fontSize: 14, color: 'success.main', flexShrink: 0 }} />
-						) : (
-							<ArrowDownwardIcon sx={{ fontSize: 14, color: 'error.main', flexShrink: 0 }} />
-						)}
-						<Typography
-							variant="caption"
-							sx={{
-								color: data.isPositive ? 'success.main' : 'error.main',
-								fontWeight: 500,
-							}}
-						>
-							{formatChange(data.change)}
-						</Typography>
-					</Box>
+					{data.showChange !== false && (
+						<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+							{data.isPositive ? (
+								<ArrowUpwardIcon sx={{ fontSize: 14, color: 'success.main', flexShrink: 0 }} />
+							) : (
+								<ArrowDownwardIcon sx={{ fontSize: 14, color: 'error.main', flexShrink: 0 }} />
+							)}
+							<Typography
+								variant="caption"
+								sx={{
+									color: data.isPositive ? 'success.main' : 'error.main',
+									fontWeight: 500,
+								}}
+							>
+								{formatChange(data.change)}
+							</Typography>
+						</Box>
+					)}
 				</CardContent>
 			</Card>
 		);

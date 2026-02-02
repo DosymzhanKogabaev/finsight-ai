@@ -40,6 +40,7 @@ export const Dashboard = () => {
 					change: 0,
 					isPositive: true,
 					type: 'income' as const,
+					showChange: false,
 				},
 				expenses: {
 					label: t('dashboard.expenses'),
@@ -47,10 +48,18 @@ export const Dashboard = () => {
 					change: 0,
 					isPositive: true,
 					type: 'expense' as const,
+					showChange: false,
 				},
 				totalBalance: 0,
 			};
 		}
+
+		// Only show changes if there's meaningful data in the previous month
+		// (at least one transaction, or any income/expense amount)
+		const hasPreviousData =
+			summary.previous_month.transactions_count > 0 ||
+			summary.previous_month.income > 0 ||
+			summary.previous_month.expenses > 0;
 
 		// For expenses, lower is better, so isPositive logic is inverted
 		const expenseChangeIsPositive = summary.changes.expenses_percent <= 0;
@@ -62,6 +71,7 @@ export const Dashboard = () => {
 				change: summary.changes.income_percent,
 				isPositive: summary.changes.income_percent >= 0,
 				type: 'income' as const,
+				showChange: hasPreviousData,
 			},
 			expenses: {
 				label: t('dashboard.expenses'),
@@ -69,6 +79,7 @@ export const Dashboard = () => {
 				change: Math.abs(summary.changes.expenses_percent),
 				isPositive: expenseChangeIsPositive,
 				type: 'expense' as const,
+				showChange: hasPreviousData,
 			},
 			totalBalance: summary.current_month.net,
 		};
