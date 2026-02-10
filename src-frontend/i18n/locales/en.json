@@ -113,6 +113,7 @@
 		"expense": "Expense",
 		"amount": "Amount",
 		"category": "Category",
+		"name": "Name",
 		"description": "Description",
 		"date": "Date",
 		"create": "Create Transaction",

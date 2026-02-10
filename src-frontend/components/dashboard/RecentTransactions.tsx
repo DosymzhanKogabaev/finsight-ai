@@ -32,6 +32,17 @@ export const RecentTransactions = ({ transactions, currency = '₸' }: RecentTra
 	const theme = useTheme();
 	const navigate = useNavigate();
 
+	const formatTitle = (transaction: TransactionResponse) => {
+		const MAX_LENGTH = 40;
+		const base = transaction.title;
+
+		if (base.length <= MAX_LENGTH) {
+			return base;
+		}
+
+		return `${base.slice(0, MAX_LENGTH - 1)}…`;
+	};
+
 	const formatDate = (timestamp: number) => {
 		const date = new Date(timestamp * 1000);
 		const month = date.toLocaleDateString('en', { month: 'short' });
@@ -48,7 +59,7 @@ export const RecentTransactions = ({ transactions, currency = '₸' }: RecentTra
 			<Card elevation={4}>
 				<CardContent>
 					<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-						<Typography variant="h6">{t('dashboard.recentTransactions')}</Typography>
+						<Typography variant="h4">{t('dashboard.recentTransactions')}</Typography>
 					</Box>
 					<Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
 						{t('dashboard.noTransactions')}
@@ -62,7 +73,7 @@ export const RecentTransactions = ({ transactions, currency = '₸' }: RecentTra
 		<Card elevation={4}>
 			<CardContent>
 				<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-					<Typography variant="h6">{t('dashboard.recentTransactions')}</Typography>
+					<Typography variant="h4">{t('dashboard.recentTransactions')}</Typography>
 					<Box
 						onClick={handleViewAll}
 						sx={{
@@ -108,7 +119,7 @@ export const RecentTransactions = ({ transactions, currency = '₸' }: RecentTra
 									<ListItemText
 										primary={
 											<Typography variant="body1">
-												{transaction.description || transaction.category.name}
+												{formatTitle(transaction)}
 											</Typography>
 										}
 										secondary={

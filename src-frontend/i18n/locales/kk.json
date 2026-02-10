@@ -113,6 +113,7 @@
 		"expense": "Шығын",
 		"amount": "Сома",
 		"category": "Санат",
+		"name": "Атауы",
 		"description": "Сипаттама",
 		"date": "Күн",
 		"create": "Транзакция жасау",

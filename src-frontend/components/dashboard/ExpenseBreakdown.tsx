@@ -26,7 +26,7 @@ export const ExpenseBreakdown = ({ data }: ExpenseBreakdownProps) => {
 	return (
 		<Card elevation={4} sx={{ mb: 1 }}>
 			<CardContent>
-				<Typography variant="h6" gutterBottom>
+				<Typography variant="h4" gutterBottom>
 					{t('dashboard.expenseBreakdown')}
 				</Typography>
 

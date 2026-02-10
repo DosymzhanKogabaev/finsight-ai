@@ -1,5 +1,4 @@
-import AddIcon from '@mui/icons-material/Add';
-import { Box, CircularProgress, Fab, Typography, useTheme } from '@mui/material';
+import { Box, CircularProgress, Typography, useTheme } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DashboardHeader, ExpenseBreakdown, RecentTransactions, SummaryCards } from '../components/dashboard';
@@ -7,6 +6,7 @@ import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { getDashboardSummary } from '../redux/slices/dashboard/asyncReducers';
 import { selectDashboardSummary, selectGetDashboardSummaryInfo } from '../redux/slices/dashboard/dashboardSlice';
 import { FetchState } from '../redux/types';
+import { CreateTransactionButton } from '../components/dashboard/CreateTransactionButton';
 
 /**
  * Dashboard page - Main view with balance, expense breakdown, and recent transactions
@@ -135,24 +135,8 @@ export const Dashboard = () => {
 					<ExpenseBreakdown data={expenseBreakdown} />
 				</Box>
 			)}
-
-			{/* Recent Transactions */}
-			<Box>
-				<RecentTransactions transactions={summary?.recent_transactions || []} />
-			</Box>
-
-			{/* Floating Action Button for adding transactions */}
-			<Fab
-				color="primary"
-				aria-label="add"
-				sx={{
-					position: 'fixed',
-					bottom: 72, // Above bottom navigation
-					right: 16,
-				}}
-			>
-				<AddIcon />
-			</Fab>
+			<RecentTransactions transactions={summary?.recent_transactions || []} />
+			<CreateTransactionButton selectedMonth={selectedMonth} />
 		</Box>
 	);
 };
