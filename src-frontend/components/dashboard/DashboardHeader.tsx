@@ -39,7 +39,7 @@ export const DashboardHeader = ({ totalBalance, selectedMonth, onMonthChange }: 
 	return (
 		<Box sx={{ mb: 2 }}>
 			<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-				<Typography variant="h4" fontWeight={700}>
+				<Typography variant="h4">
 					{t('dashboard.title')}
 				</Typography>
 				<AddIcon sx={{ fontSize: 28, color: 'text.primary', cursor: 'pointer' }} />
@@ -52,7 +52,7 @@ export const DashboardHeader = ({ totalBalance, selectedMonth, onMonthChange }: 
 							<Typography variant="body2" color="text.secondary" gutterBottom>
 								{t('dashboard.totalBalance')}
 							</Typography>
-							<Typography variant="h3" fontWeight={700}>
+							<Typography variant="h3">
 								{formatAmount(totalBalance)}
 							</Typography>
 						</Box>

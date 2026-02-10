@@ -71,7 +71,7 @@ export const Profile = () => {
 					<Avatar src={currentUser.avatar_url || undefined} sx={{ width: 120, height: 120, mb: 2, bgcolor: 'primary.main' }}>
 						{!currentUser.avatar_url && <PersonIcon sx={{ fontSize: 60 }} />}
 					</Avatar>
-					<Typography variant="h4" sx={{ fontWeight: 600 }}>
+					<Typography variant="h4">
 						{currentUser.full_name}
 					</Typography>
 				</Box>

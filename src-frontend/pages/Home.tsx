@@ -12,7 +12,7 @@ export const Home = () => {
 	return (
 		<Container maxWidth="sm">
 			<Box sx={{ textAlign: 'center' }}>
-				<Typography variant="h2" sx={{ mb: 2, fontWeight: 700 }}>
+				<Typography variant="h2" sx={{ mb: 2 }}>
 					{t('common.welcome')}
 				</Typography>
 

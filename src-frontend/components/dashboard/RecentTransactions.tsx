@@ -75,7 +75,7 @@ export const RecentTransactions = ({ transactions, currency = '₸' }: RecentTra
 							},
 						}}
 					>
-						<Typography variant="body2" sx={{ fontWeight: 500 }}>
+						<Typography variant="body2">
 							{t('dashboard.viewAll')}
 						</Typography>
 						<ChevronRightIcon sx={{ fontSize: 20 }} />
@@ -107,7 +107,7 @@ export const RecentTransactions = ({ transactions, currency = '₸' }: RecentTra
 									</ListItemAvatar>
 									<ListItemText
 										primary={
-											<Typography variant="body1" fontWeight={500}>
+											<Typography variant="body1">
 												{transaction.description || transaction.category.name}
 											</Typography>
 										}
@@ -120,7 +120,6 @@ export const RecentTransactions = ({ transactions, currency = '₸' }: RecentTra
 									<Box sx={{ textAlign: 'right' }}>
 										<Typography
 											variant="body1"
-											fontWeight={600}
 											sx={{
 												color: isIncome ? 'success.main' : 'text.primary',
 											}}

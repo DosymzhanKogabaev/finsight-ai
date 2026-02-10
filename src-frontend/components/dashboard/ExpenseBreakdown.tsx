@@ -85,7 +85,7 @@ export const ExpenseBreakdown = ({ data }: ExpenseBreakdownProps) => {
 										{item.name}
 									</Typography>
 								</Box>
-								<Typography variant="body2" fontWeight={500}>
+								<Typography variant="body2">
 									{percentage}%
 								</Typography>
 							</Box>

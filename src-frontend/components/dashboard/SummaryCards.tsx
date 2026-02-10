@@ -90,7 +90,6 @@ export const SummaryCards = ({ income, expenses, currency = '₸' }: SummaryCard
 								variant="caption"
 								sx={{
 									color: data.isPositive ? 'success.main' : 'error.main',
-									fontWeight: 500,
 								}}
 							>
 								{formatChange(data.change)}
