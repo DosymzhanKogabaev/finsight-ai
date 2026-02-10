@@ -1,4 +1,4 @@
-import { DashboardSummaryResponse } from '@/shared';
+import { DashboardSummaryResponse, TransactionResponse } from '@/shared';
 import { handleError, UnauthorizedException } from '@/src-backend/apps/common';
 import { getDashboardSummary } from '@/src-backend/apps/analytics/api/services/analytics';
 import { OpenAPIRoute } from 'chanfana';
@@ -24,11 +24,12 @@ const TRANSACTION_RESPONSE_SCHEMA = z.object({
 	category: CATEGORY_INFO_SCHEMA,
 	amount: z.number(),
 	currency: z.string(),
+	title: z.string(),
 	description: z.string().nullable(),
 	occurred_at: z.number(),
 	created_at: z.number(),
 	updated_at: z.number(),
-});
+}) satisfies z.ZodType<TransactionResponse>;
 
 const RESPONSE_SCHEMA = z.object({
 	current_month: z.object({
@@ -56,7 +57,7 @@ const RESPONSE_SCHEMA = z.object({
 			category_color: z.string().nullable(),
 			amount: z.number(),
 			percentage: z.number(),
-		})
+		}),
 	),
 	recent_transactions: z.array(TRANSACTION_RESPONSE_SCHEMA),
 }) satisfies z.ZodType<DashboardSummaryResponse>;
