@@ -168,6 +168,7 @@ export async function getDashboardSummary(env: Env, userId: number, month: strin
 			t.category_id,
 			t.amount,
 			t.currency,
+			t.title,
 			t.description,
 			t.occurred_at,
 			t.created_at,
@@ -197,6 +198,7 @@ export async function getDashboardSummary(env: Env, userId: number, month: strin
 			category_id: number;
 			amount: number;
 			currency: string;
+			title: string;
 			description: string | null;
 			occurred_at: number;
 			created_at: number;
@@ -221,6 +223,7 @@ export async function getDashboardSummary(env: Env, userId: number, month: strin
 		},
 		amount: row.amount,
 		currency: row.currency,
+		title: row.title,
 		description: row.description,
 		occurred_at: row.occurred_at,
 		created_at: row.created_at,

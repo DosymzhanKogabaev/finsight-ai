@@ -9,6 +9,7 @@ const REQUEST_BODY_SCHEMA = z.object({
 	category_id: z.number().int().positive(),
 	amount: z.number().int().positive(),
 	currency: z.string().optional().default('KZT'),
+	title: z.string().min(1).max(60),
 	description: z.string().optional(),
 	occurred_at: z.number().int().positive().optional(),
 }) satisfies z.ZodType<CreateTransactionRequest>;
@@ -19,6 +20,7 @@ const RESPONSE_SCHEMA = z.object({
 	category_id: z.number(),
 	amount: z.number(),
 	currency: z.string(),
+	title: z.string(),
 	description: z.string().nullable(),
 	occurred_at: z.number(),
 	created_at: z.number(),

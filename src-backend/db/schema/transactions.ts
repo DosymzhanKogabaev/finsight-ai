@@ -18,6 +18,8 @@ export const transactionsSchema = sqliteTable('transactions', {
 
 	currency: text('currency').notNull().default('KZT'),
 
+	title: text('title').notNull(),
+
 	description: text('description'),
 
 	occurred_at: integer('occurred_at').notNull(),

@@ -24,6 +24,7 @@ const RESPONSE_SCHEMA = z.object({
 	category: CATEGORY_INFO_SCHEMA,
 	amount: z.number(),
 	currency: z.string(),
+	title: z.string(),
 	description: z.string().nullable(),
 	occurred_at: z.number(),
 	created_at: z.number(),

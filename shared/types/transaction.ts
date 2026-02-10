@@ -5,6 +5,7 @@ export type CreateTransactionRequest = {
 	category_id: number;
 	amount: number;
 	currency?: string;
+	title: string;
 	description?: string;
 	occurred_at?: number; // Unix timestamp
 };
@@ -13,6 +14,7 @@ export type UpdateTransactionRequest = {
 	category_id?: number;
 	amount?: number;
 	currency?: string;
+	title?: string;
 	description?: string;
 	occurred_at?: number; // Unix timestamp
 };

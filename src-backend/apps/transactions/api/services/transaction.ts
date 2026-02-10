@@ -27,12 +27,14 @@ export async function createTransaction(env: Env, userId: number, transactionDat
 				category_id,
 				amount,
 				currency,
+				title,
 				description,
 				occurred_at,
 				created_at,
 				updated_at
 			)
 			SELECT
+				?,
 				?,
 				?,
 				?,
@@ -53,6 +55,7 @@ export async function createTransaction(env: Env, userId: number, transactionDat
 				category_id,
 				amount,
 				currency,
+				title,
 				description,
 				occurred_at,
 				created_at,
@@ -65,6 +68,7 @@ export async function createTransaction(env: Env, userId: number, transactionDat
 			transactionData.category_id,
 			transactionData.amount,
 			currency,
+			transactionData.title,
 			description,
 			transactionData.occurred_at,
 			transactionData.category_id, // For WHERE EXISTS check
@@ -119,6 +123,11 @@ export async function updateTransaction(
 		setValues.push(updateData.currency);
 	}
 
+	if (updateData.title !== undefined) {
+		updates.push('title = ?');
+		setValues.push(updateData.title);
+	}
+
 	if (updateData.description !== undefined) {
 		updates.push('description = ?');
 		setValues.push(updateData.description || null);
@@ -165,6 +174,7 @@ export async function updateTransaction(
 			category_id,
 			amount,
 			currency,
+			title,
 			description,
 			occurred_at,
 			created_at,
@@ -252,6 +262,7 @@ export async function getTransactionById(env: Env, userId: number, transactionId
 				t.category_id,
 				t.amount,
 				t.currency,
+				t.title,
 				t.description,
 				t.occurred_at,
 				t.created_at,
@@ -273,6 +284,7 @@ export async function getTransactionById(env: Env, userId: number, transactionId
 			category_id: number;
 			amount: number;
 			currency: string;
+			title: string;
 			description: string | null;
 			occurred_at: number;
 			created_at: number;
@@ -302,6 +314,7 @@ export async function getTransactionById(env: Env, userId: number, transactionId
 		},
 		amount: result.amount,
 		currency: result.currency,
+		title: result.title,
 		description: result.description,
 		occurred_at: result.occurred_at,
 		created_at: result.created_at,
@@ -404,6 +417,7 @@ export async function getTransactions(env: Env, userId: number, filters: GetTran
 			t.category_id,
 			t.amount,
 			t.currency,
+			t.title,
 			t.description,
 			t.occurred_at,
 			t.created_at,
@@ -431,6 +445,7 @@ export async function getTransactions(env: Env, userId: number, filters: GetTran
 			category_id: number;
 			amount: number;
 			currency: string;
+			title: string;
 			description: string | null;
 			occurred_at: number;
 			created_at: number;
@@ -460,6 +475,7 @@ export async function getTransactions(env: Env, userId: number, filters: GetTran
 		},
 		amount: row.amount,
 		currency: row.currency,
+		title: row.title,
 		description: row.description,
 		occurred_at: row.occurred_at,
 		created_at: row.created_at,

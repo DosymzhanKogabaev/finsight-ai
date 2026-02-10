@@ -1,0 +1,1 @@
+ALTER TABLE `transactions` ADD `title` text NOT NULL DEFAULT '';
