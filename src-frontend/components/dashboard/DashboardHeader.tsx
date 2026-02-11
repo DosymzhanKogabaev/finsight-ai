@@ -48,7 +48,9 @@ export const DashboardHeader = ({ totalBalance, selectedMonth, onMonthChange }: 
 							<Typography variant="body2" color="text.secondary" gutterBottom>
 								{t('dashboard.totalBalance')}
 							</Typography>
-							<Typography variant="h3">{formatAmount(totalBalance)}</Typography>
+							<Typography variant="h3" color={totalBalance >= 0 ? 'success.main' : 'error.main'}>
+								{formatAmount(totalBalance, { showSign: true })}
+							</Typography>
 						</Box>
 						<Select
 							value={selectedMonth}

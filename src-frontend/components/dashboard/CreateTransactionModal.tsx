@@ -225,7 +225,7 @@ export const CreateTransactionModal = ({ open, onClose, onCreated }: CreateTrans
 							margin="normal"
 							value={date}
 							onChange={(event) => setDate(event.target.value)}
-							slotProps={{ inputLabel: { shrink: true } }}
+							slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: new Date().toISOString().split('T')[0] } }}
 							sx={{
 								m: 0,
 								'& .MuiInputBase-input::-webkit-calendar-picker-indicator': {
@@ -242,7 +242,7 @@ export const CreateTransactionModal = ({ open, onClose, onCreated }: CreateTrans
 							onChange={(event) => setDescription(event.target.value.slice(0, DESCRIPTION_MAX_LENGTH))}
 							multiline
 							minRows={2}
-							inputProps={{ maxLength: DESCRIPTION_MAX_LENGTH }}
+							slotProps={{ htmlInput: { maxLength: DESCRIPTION_MAX_LENGTH } }}
 							helperText={`${description.length}/${DESCRIPTION_MAX_LENGTH}`}
 							sx={{ m: 0 }}
 						/>
