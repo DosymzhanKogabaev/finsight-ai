@@ -109,6 +109,7 @@
 	},
 	"transactions": {
 		"title": "Transactions",
+		"all": "All",
 		"income": "Income",
 		"expense": "Expense",
 		"amount": "Amount",
@@ -118,7 +119,17 @@
 		"date": "Date",
 		"create": "Create Transaction",
 		"edit": "Edit Transaction",
-		"delete": "Delete Transaction"
+		"delete": "Delete Transaction",
+		"selectDateRange": "Select Date Range",
+		"quickSelect": "Quick Select",
+		"lastWeek": "Last week",
+		"lastMonth": "Last month",
+		"last3Months": "Last 3 months",
+		"last6Months": "Last 6 months",
+		"last12Months": "Last 12 months",
+		"forAPeriod": "For a period",
+		"fromDate": "From Date",
+		"toDate": "To Date"
 	},
 	"categories": {
 		"title": "Categories",

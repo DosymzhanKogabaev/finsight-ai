@@ -1,0 +1,90 @@
+import { TransactionResponse } from '@/shared';
+import {
+	Avatar,
+	Box,
+	ListItem,
+	ListItemAvatar,
+	ListItemProps,
+	ListItemText,
+	Typography,
+	useTheme,
+} from '@mui/material';
+import { formatTransactionAmount, getCategoryIconComponent } from '../../utils';
+
+interface TransactionCardProps {
+	transaction: TransactionResponse;
+	/**
+	 * Currency code (e.g., "KZT", "USD") or symbol (e.g., "₸", "$")
+	 * If not provided, uses transaction.currency from the transaction
+	 */
+	currency?: string;
+	/**
+	 * Text shown under the amount on the right (date or time)
+	 */
+	rightLabel: string;
+	/**
+	 * Optional props to customize the underlying MUI ListItem
+	 */
+	listItemProps?: ListItemProps;
+}
+
+export const TransactionCard = ({
+	transaction,
+	currency,
+	rightLabel,
+	listItemProps,
+}: TransactionCardProps) => {
+	const displayCurrency = currency || transaction.currency || 'KZT';
+	const theme = useTheme();
+	const isIncome = transaction.category.type === 'income';
+	const IconComponent = getCategoryIconComponent(transaction.category.icon, transaction.category.type);
+
+	const MAX_LENGTH = 40;
+	const baseTitle = transaction.title;
+	const title = baseTitle.length <= MAX_LENGTH ? baseTitle : `${baseTitle.slice(0, MAX_LENGTH - 1)}…`;
+
+	return (
+		<ListItem
+			{...listItemProps}
+			sx={{
+				px: 0,
+				py: 1.5,
+				...(listItemProps?.sx || {}),
+			}}
+		>
+			<ListItemAvatar>
+				<Avatar
+					sx={{
+						bgcolor: transaction.category.color || theme.palette.primary.main,
+						width: 44,
+						height: 44,
+					}}
+				>
+					<IconComponent sx={{ fontSize: 24 }} />
+				</Avatar>
+			</ListItemAvatar>
+			<ListItemText
+				primary={<Typography variant="body1">{title}</Typography>}
+				secondary={
+					<Typography variant="body2" color="text.secondary">
+						{transaction.category.name}
+					</Typography>
+				}
+			/>
+			<Box sx={{ textAlign: 'right' }}>
+				<Typography
+					variant="body1"
+					sx={{
+						color: isIncome ? 'success.main' : 'text.primary',
+					}}
+				>
+					{formatTransactionAmount(transaction.amount, transaction.category.type, displayCurrency)}
+				</Typography>
+				<Typography variant="body2" color="text.secondary">
+					{rightLabel}
+				</Typography>
+			</Box>
+		</ListItem>
+	);
+};
+

@@ -12,7 +12,6 @@ import {
 	ToggleButton,
 	ToggleButtonGroup,
 	Typography,
-	useTheme,
 } from '@mui/material';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { getCategories } from '../../redux/slices/categories/asyncReducers';
@@ -41,7 +40,6 @@ const getTodayString = () => {
 export const CreateTransactionModal = ({ open, onClose, onCreated }: CreateTransactionModalProps) => {
 	const { t } = useTranslation();
 	const dispatch = useAppDispatch();
-	const theme = useTheme();
 
 	const TITLE_MAX_LENGTH = 60;
 	const DESCRIPTION_MAX_LENGTH = 200;
@@ -228,9 +226,6 @@ export const CreateTransactionModal = ({ open, onClose, onCreated }: CreateTrans
 							slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: new Date().toISOString().split('T')[0] } }}
 							sx={{
 								m: 0,
-								'& .MuiInputBase-input::-webkit-calendar-picker-indicator': {
-									filter: theme.palette.mode === 'dark' ? 'invert(1)' : 'none',
-								},
 							}}
 						/>
 

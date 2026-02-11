@@ -1,25 +1,17 @@
 import { TransactionResponse } from '@/shared';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import {
-	Avatar,
-	Box,
-	Card,
-	CardContent,
-	Divider,
-	List,
-	ListItem,
-	ListItemAvatar,
-	ListItemText,
-	Typography,
-	useTheme,
-} from '@mui/material';
+import { Box, Card, CardContent, Divider, List, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { MainRoutes } from '../../routes/routes/main';
-import { formatTransactionAmount, getCategoryIconComponent } from '../../utils';
+import { TransactionCard } from '../common/TransactionCard';
 
 interface RecentTransactionsProps {
 	transactions: TransactionResponse[];
+	/**
+	 * Currency code (e.g., "KZT", "USD") or symbol (e.g., "₸", "$")
+	 * If not provided, uses currency from each transaction
+	 */
 	currency?: string;
 }
 
@@ -27,21 +19,9 @@ interface RecentTransactionsProps {
  * Recent Transactions Component
  * Displays a list of recent transactions with category icons, amounts, and dates
  */
-export const RecentTransactions = ({ transactions, currency = '₸' }: RecentTransactionsProps) => {
+export const RecentTransactions = ({ transactions, currency }: RecentTransactionsProps) => {
 	const { t } = useTranslation();
-	const theme = useTheme();
 	const navigate = useNavigate();
-
-	const formatTitle = (transaction: TransactionResponse) => {
-		const MAX_LENGTH = 40;
-		const base = transaction.title;
-
-		if (base.length <= MAX_LENGTH) {
-			return base;
-		}
-
-		return `${base.slice(0, MAX_LENGTH - 1)}…`;
-	};
 
 	const formatDate = (timestamp: number) => {
 		const date = new Date(timestamp * 1000);
@@ -96,52 +76,15 @@ export const RecentTransactions = ({ transactions, currency = '₸' }: RecentTra
 				<List sx={{ p: 0 }}>
 					{transactions.map((transaction, index) => {
 						const isLast = index === transactions.length - 1;
-						const isIncome = transaction.category.type === 'income';
-						const IconComponent = getCategoryIconComponent(
-							transaction.category.icon,
-							transaction.category.type
-						);
 
 						return (
 							<Box key={transaction.id}>
-								<ListItem sx={{ px: 0, py: 1.5 }}>
-									<ListItemAvatar>
-										<Avatar
-											sx={{
-												bgcolor: transaction.category.color || theme.palette.primary.main,
-												width: 44,
-												height: 44,
-											}}
-										>
-											<IconComponent sx={{ fontSize: 24 }} />
-										</Avatar>
-									</ListItemAvatar>
-									<ListItemText
-										primary={
-											<Typography variant="body1">
-												{formatTitle(transaction)}
-											</Typography>
-										}
-										secondary={
-											<Typography variant="body2" color="text.secondary">
-												{transaction.category.name}
-											</Typography>
-										}
-									/>
-									<Box sx={{ textAlign: 'right' }}>
-										<Typography
-											variant="body1"
-											sx={{
-												color: isIncome ? 'success.main' : 'text.primary',
-											}}
-										>
-											{formatTransactionAmount(transaction.amount, transaction.category.type, currency)}
-										</Typography>
-										<Typography variant="body2" color="text.secondary">
-											{formatDate(transaction.occurred_at)}
-										</Typography>
-									</Box>
-								</ListItem>
+								<TransactionCard
+									transaction={transaction}
+									currency={currency}
+									rightLabel={formatDate(transaction.occurred_at)}
+									listItemProps={{ sx: { px: 0, py: 1.5 } }}
+								/>
 								{!isLast && <Divider />}
 							</Box>
 						);

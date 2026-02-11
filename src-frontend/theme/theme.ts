@@ -183,6 +183,15 @@ export const createTheme = (mode: ThemeMode) => {
 						},
 					},
 				},
+				MuiInputBase: {
+					styleOverrides: {
+						input: {
+							'&::-webkit-calendar-picker-indicator': {
+								filter: mode === 'dark' ? 'invert(1)' : 'none',
+							},
+						},
+					},
+				},
 			},
 		}),
 	);

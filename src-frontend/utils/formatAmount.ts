@@ -4,9 +4,13 @@
  * This utility converts them to decimal format for display
  */
 
+import { getCurrencySymbol } from './currency';
+
 interface FormatAmountOptions {
 	/**
-	 * Currency symbol to use (default: ₸)
+	 * Currency code (e.g., "KZT", "USD") or symbol (e.g., "₸", "$")
+	 * If a code is provided, it will be converted to its symbol
+	 * Default: "KZT" (₸)
 	 */
 	currency?: string;
 	/**
@@ -45,7 +49,8 @@ interface FormatAmountOptions {
  * formatAmount(125050) // "₸1,250.50"
  */
 export const formatAmount = (amount: number, options: FormatAmountOptions = {}): string => {
-	const { currency = '₸', showSign = false, showPlusSign = false, locale = 'en-US', decimals = 2 } = options;
+	const { currency: currencyInput = 'KZT', showSign = false, showPlusSign = false, locale = 'en-US', decimals = 2 } = options;
+	const currency = getCurrencySymbol(currencyInput);
 
 	// Convert from cents/tiyin to main currency (divide by 100)
 	const amountInMainCurrency = amount / 100;
@@ -77,14 +82,17 @@ export const formatAmount = (amount: number, options: FormatAmountOptions = {}):
  *
  * @param amount - Amount in cents/tiyin (integer from database)
  * @param type - Transaction type ('income' or 'expense')
- * @param currency - Currency symbol (default: ₸)
+ * @param currency - Currency code (e.g., "KZT", "USD") or symbol (e.g., "₸", "$")
+ *                   If a code is provided, it will be converted to its symbol
+ *                   Default: "KZT" (₸)
  * @returns Formatted amount string with +/- sign
  *
  * @example
- * formatTransactionAmount(10000, 'income') // "+₸100.00"
- * formatTransactionAmount(5000, 'expense') // "-₸50.00"
+ * formatTransactionAmount(10000, 'income', 'KZT') // "+₸100.00"
+ * formatTransactionAmount(5000, 'expense', 'USD') // "-$50.00"
  */
-export const formatTransactionAmount = (amount: number, type: 'income' | 'expense', currency: string = '₸'): string => {
+export const formatTransactionAmount = (amount: number, type: 'income' | 'expense', currency: string = 'KZT'): string => {
+	const currencySymbol = getCurrencySymbol(currency);
 	const sign = type === 'income' ? '+' : '-';
 	const amountInMainCurrency = Math.abs(amount) / 100;
 
@@ -93,5 +101,5 @@ export const formatTransactionAmount = (amount: number, type: 'income' | 'expens
 		maximumFractionDigits: 2,
 	});
 
-	return `${sign}${currency}${formattedNumber}`;
+	return `${sign}${currencySymbol}${formattedNumber}`;
 };

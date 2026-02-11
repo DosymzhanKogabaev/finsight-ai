@@ -15,6 +15,10 @@ interface SummaryCardData {
 interface SummaryCardsProps {
 	income: SummaryCardData;
 	expenses: SummaryCardData;
+	/**
+	 * Currency code (e.g., "KZT", "USD") or symbol (e.g., "₸", "$")
+	 * Default: "KZT" (₸)
+	 */
 	currency?: string;
 }
 
@@ -22,7 +26,7 @@ interface SummaryCardsProps {
  * Summary Cards Component
  * Displays two cards showing Income and Expenses with trend indicators
  */
-export const SummaryCards = ({ income, expenses, currency = '₸' }: SummaryCardsProps) => {
+export const SummaryCards = ({ income, expenses, currency = 'KZT' }: SummaryCardsProps) => {
 	const theme = useTheme();
 
 	const formatChange = (change: number) => {

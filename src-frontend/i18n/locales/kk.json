@@ -109,6 +109,7 @@
 	},
 	"transactions": {
 		"title": "Транзакциялар",
+		"all": "Барлығы",
 		"income": "Кіріс",
 		"expense": "Шығын",
 		"amount": "Сома",
@@ -118,7 +119,17 @@
 		"date": "Күн",
 		"create": "Транзакция жасау",
 		"edit": "Транзакцияны өңдеу",
-		"delete": "Транзакцияны жою"
+		"delete": "Транзакцияны жою",
+		"selectDateRange": "Күн аралығын таңдаңыз",
+		"quickSelect": "Жылдам таңдау",
+		"lastWeek": "Соңғы апта",
+		"lastMonth": "Соңғы ай",
+		"last3Months": "Соңғы 3 ай",
+		"last6Months": "Соңғы 6 ай",
+		"last12Months": "Соңғы 12 ай",
+		"forAPeriod": "Кезең бойынша",
+		"fromDate": "Басталу күні",
+		"toDate": "Аяқталу күні"
 	},
 	"categories": {
 		"title": "Санаттар",
