@@ -3,14 +3,24 @@ import prettierConfig from 'eslint-config-prettier';
 import reactPlugin from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
+import unusedImports from 'eslint-plugin-unused-imports';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
 	{
 		// Игнорируемые пути
-		ignores: ['**/node_modules/**', '**/dist/**', 'build/**', '.git/**', '**/*.config.js'],
+		ignores: [
+			'**/node_modules/**',
+			'**/dist/**',
+			'build/**',
+			'.git/**',
+			'.wrangler/**',
+			'**/*.config.js',
+		],
 	},
+	// TypeScript base (parser + plugin only; we enable only unused-vars from @typescript-eslint)
+	tseslint.configs.base,
 	{
 		files: ['**/*.{ts,tsx}'],
 		languageOptions: {
@@ -28,6 +38,7 @@ export default tseslint.config(
 			'react-refresh': reactRefresh,
 			react: reactPlugin,
 			'@stylistic/ts': stylisticTs,
+			'unused-imports': unusedImports,
 		},
 		rules: {
 			// Базовые правила
@@ -51,6 +62,17 @@ export default tseslint.config(
 
 			// Disable all formatting rules - let Prettier handle formatting
 			...prettierConfig.rules,
+
+			// Unused: use TypeScript-aware rule and dedicated plugin for imports
+			'no-unused-vars': 'off',
+			'@typescript-eslint/no-unused-vars': [
+				'error',
+				{
+					argsIgnorePattern: '^_',
+					varsIgnorePattern: '^_',
+				},
+			],
+			'unused-imports/no-unused-imports': 'error',
 		},
 	},
 );
