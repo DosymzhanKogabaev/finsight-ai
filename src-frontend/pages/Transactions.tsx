@@ -1,21 +1,8 @@
-import {
-	Box,
-	Button,
-	Card,
-	CardContent,
-	CircularProgress,
-	Divider,
-	List,
-	ToggleButton,
-	ToggleButtonGroup,
-	Typography,
-} from '@mui/material';
-import { useEffect, useMemo, useState } from 'react';
+import { Box, Button, Card, CardContent, CircularProgress, Typography } from '@mui/material';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TransactionResponse } from '@/shared';
-import { CreateTransactionModal } from '../components/dashboard/CreateTransactionModal';
-import { TransactionCard } from '../components/common/TransactionCard';
-import { DateRangePicker, type DateRange } from '../components/common/DateRangePicker';
+import { CreateTransactionModal } from '../components/common/CreateTransactionModal';
+import { type DateRange } from '../components/common/DateRangePicker';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import {
 	clearTransactions,
@@ -25,14 +12,10 @@ import {
 } from '../redux/slices/transactions/transactionsSlice';
 import { getTransactions } from '../redux/slices/transactions/asyncReducers';
 import { FetchState } from '../redux/types';
+import { TransactionsTopComponent } from '../components/transactions/TransactionsTopComponent';
+import { TransactionGroups } from '../components/transactions/TransactionGroups';
 
 type TransactionTypeFilter = 'all' | 'income' | 'expense';
-
-type TransactionDayGroup = {
-	key: string;
-	label: string;
-	transactions: TransactionResponse[];
-};
 
 const getDefaultDateRange = (): DateRange => {
 	const now = new Date();
@@ -58,6 +41,7 @@ export const Transactions = () => {
 
 	const [typeFilter, setTypeFilter] = useState<TransactionTypeFilter>('all');
 	const [dateRange, setDateRange] = useState<DateRange>(getDefaultDateRange);
+
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
 
 	useEffect(() => {
@@ -90,49 +74,7 @@ export const Transactions = () => {
 		);
 	};
 
-	const groups: TransactionDayGroup[] = useMemo(() => {
-		if (!transactions.length) return [];
-
-		const formatter = new Intl.DateTimeFormat('en', {
-			month: 'long',
-			day: 'numeric',
-			year: 'numeric',
-		});
-
-		const today = new Date();
-		const todayKey = today.toISOString().slice(0, 10);
-		const yesterday = new Date(today);
-		yesterday.setDate(today.getDate() - 1);
-		const yesterdayKey = yesterday.toISOString().slice(0, 10);
-
-		const map = new Map<string, TransactionDayGroup>();
-
-		for (const tx of transactions) {
-			const date = new Date(tx.occurred_at * 1000);
-			const key = date.toISOString().slice(0, 10);
-
-			let label = formatter.format(date);
-			if (key === todayKey) {
-				label = `${t('common.today', { defaultValue: 'Today' })}, ${label}`;
-			} else if (key === yesterdayKey) {
-				label = `${t('common.yesterday', { defaultValue: 'Yesterday' })}, ${label}`;
-			}
-
-			if (!map.has(key)) {
-				map.set(key, { key, label, transactions: [] });
-			}
-			map.get(key)!.transactions.push(tx);
-		}
-
-		return Array.from(map.values()).sort((a, b) => (a.key < b.key ? 1 : -1));
-	}, [transactions, t]);
-
 	const isLoading = info.status === FetchState.LOADING && !transactions.length;
-
-	const handleTypeFilterChange = (_event: any, value: TransactionTypeFilter | null) => {
-		if (!value) return;
-		setTypeFilter(value);
-	};
 
 	const handleCloseCreate = () => {
 		setIsCreateOpen(false);
@@ -152,14 +94,6 @@ export const Transactions = () => {
 		);
 	};
 
-	const renderTransactionTime = (timestamp: number) => {
-		const date = new Date(timestamp * 1000);
-		return date.toLocaleTimeString('en', {
-			hour: 'numeric',
-			minute: '2-digit',
-		});
-	};
-
 	return (
 		<>
 			<Box
@@ -171,38 +105,15 @@ export const Transactions = () => {
 				}}
 			>
 				<Typography variant="h1">{t('transactions.title')}</Typography>
-				{/* <Button variant="contained" startIcon={<AddIcon />} onClick={handleOpenCreate} size="small">
-					{t('dashboard.addTransaction')}
-				</Button> */}
 			</Box>
 
-			<Card elevation={2} sx={{ mb: 2 }}>
-				<CardContent>
-					<Box
-						sx={{
-							display: 'flex',
-							flexDirection: { xs: 'column', sm: 'row' },
-							gap: 2,
-							alignItems: { xs: 'stretch', sm: 'center' },
-							justifyContent: 'space-between',
-						}}
-					>
-						<ToggleButtonGroup
-							color="primary"
-							exclusive
-							value={typeFilter}
-							onChange={handleTypeFilterChange}
-							size="small"
-						>
-							<ToggleButton value="all">{t('transactions.all')}</ToggleButton>
-							<ToggleButton value="income">{t('transactions.income')}</ToggleButton>
-							<ToggleButton value="expense">{t('transactions.expense')}</ToggleButton>
-						</ToggleButtonGroup>
-
-						<DateRangePicker value={dateRange} onChange={setDateRange} />
-					</Box>
-				</CardContent>
-			</Card>
+			<TransactionsTopComponent
+				typeFilter={typeFilter}
+				setTypeFilter={setTypeFilter}
+				dateRange={dateRange}
+				setDateRange={setDateRange}
+				setIsCreateOpen={setIsCreateOpen}
+			/>
 
 			{isLoading && (
 				<Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
@@ -220,34 +131,7 @@ export const Transactions = () => {
 				</Card>
 			)}
 
-			{groups.map((group) => (
-				<Box key={group.key} sx={{ mb: 2 }}>
-					<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1, textTransform: 'uppercase' }}>
-						{group.label}
-					</Typography>
-					<Card elevation={2}>
-						<CardContent sx={{ p: 0, ':last-child': { pb: 0 } }}>
-							<List sx={{ p: 0 }}>
-								{group.transactions.map((transaction, index) => {
-									const isLast = index === group.transactions.length - 1;
-
-									return (
-										<Box key={transaction.id}>
-											<TransactionCard
-												transaction={transaction}
-												currency={transaction.currency}
-												rightLabel={renderTransactionTime(transaction.occurred_at)}
-												listItemProps={{ sx: { px: 2, py: 1.5 } }}
-											/>
-											{!isLast && <Divider />}
-										</Box>
-									);
-								})}
-							</List>
-						</CardContent>
-					</Card>
-				</Box>
-			))}
+			<TransactionGroups transactions={transactions} />
 
 			{nextCursor && transactions.length > 0 && (
 				<Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>

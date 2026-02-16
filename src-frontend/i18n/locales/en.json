@@ -129,7 +129,8 @@
 		"last12Months": "Last 12 months",
 		"forAPeriod": "For a period",
 		"fromDate": "From Date",
-		"toDate": "To Date"
+		"toDate": "To Date",
+		"transaction": "Transaction"
 	},
 	"categories": {
 		"title": "Categories",

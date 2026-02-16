@@ -1,7 +1,7 @@
 import AddIcon from '@mui/icons-material/Add';
 import { Fab } from '@mui/material';
 import { useState } from 'react';
-import { CreateTransactionModal } from './CreateTransactionModal';
+import { CreateTransactionModal } from '../common/CreateTransactionModal';
 import { useAppDispatch } from '@/src-frontend/redux/hooks';
 import { getDashboardSummary } from '@/src-frontend/redux/slices/dashboard/asyncReducers';
 

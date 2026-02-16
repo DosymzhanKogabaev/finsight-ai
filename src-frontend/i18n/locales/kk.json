@@ -129,7 +129,8 @@
 		"last12Months": "Соңғы 12 ай",
 		"forAPeriod": "Кезең бойынша",
 		"fromDate": "Басталу күні",
-		"toDate": "Аяқталу күні"
+		"toDate": "Аяқталу күні",
+		"transaction": "Транзакция"
 	},
 	"categories": {
 		"title": "Санаттар",

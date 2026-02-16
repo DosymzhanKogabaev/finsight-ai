@@ -97,6 +97,10 @@ export const createTheme = (mode: ThemeMode) => {
 					fontWeight: 500,
 					fontSize: '0.875rem',
 				},
+				body4: {
+					fontWeight: 400,
+					fontSize: '0.75rem',
+				},
 			},
 			shape: {
 				borderRadius: 8,

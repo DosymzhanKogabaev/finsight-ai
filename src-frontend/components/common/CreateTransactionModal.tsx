@@ -9,8 +9,6 @@ import {
 	DialogTitle,
 	MenuItem,
 	TextField,
-	ToggleButton,
-	ToggleButtonGroup,
 	Typography,
 } from '@mui/material';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
@@ -20,6 +18,7 @@ import { createTransaction } from '../../redux/slices/transactions/asyncReducers
 import { selectCreateTransactionInfo } from '../../redux/slices/transactions/transactionsSlice';
 import { FetchState } from '../../redux/types';
 import { getErrorMessage } from '../../utils/errorHandler';
+import { PillToggleGroup } from './PillToggleGroup';
 
 type TransactionType = 'income' | 'expense';
 
@@ -80,8 +79,7 @@ export const CreateTransactionModal = ({ open, onClose, onCreated }: CreateTrans
 		}
 	}, [open, categories.length, categoriesInfo.status, dispatch]);
 
-	const handleTypeChange = (_event: any, newType: TransactionType | null) => {
-		if (!newType) return;
+	const handleTypeChange = (newType: TransactionType) => {
 		setType(newType);
 		// Reset selected category when switching type
 		setCategoryId('');
@@ -163,26 +161,14 @@ export const CreateTransactionModal = ({ open, onClose, onCreated }: CreateTrans
 							sx={{ m: 0 }}
 						/>
 
-						<Box>
-							{/* <Typography variant="caption" color="text.secondary" component="div">
-								{t('categories.type')}
-							</Typography> */}
-							<ToggleButtonGroup
-								color="primary"
-								exclusive
-								value={type}
-								onChange={handleTypeChange}
-								size="small"
-								sx={{ width: '100%' }}
-							>
-								<ToggleButton value="income" sx={{ width: '100%' }}>
-									{t('transactions.income')}
-								</ToggleButton>
-								<ToggleButton value="expense" sx={{ width: '100%' }}>
-									{t('transactions.expense')}
-								</ToggleButton>
-							</ToggleButtonGroup>
-						</Box>
+						<PillToggleGroup
+							options={['income', 'expense']}
+							value={type}
+							onChange={handleTypeChange}
+							fullWidth
+							gap={0}
+							py={1}
+						/>
 
 						<TextField
 							select
