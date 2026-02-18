@@ -1,11 +1,11 @@
-import { Box, CircularProgress, Typography, useTheme } from '@mui/material';
+import { Box, useTheme } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DashboardHeader, ExpenseBreakdown, RecentTransactions, SummaryCards } from '../components/dashboard';
+import { PageStateHandler } from '../components/common/PageStateHandler';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { getDashboardSummary } from '../redux/slices/dashboard/asyncReducers';
 import { selectDashboardSummary, selectGetDashboardSummaryInfo } from '../redux/slices/dashboard/dashboardSlice';
-import { FetchState } from '../redux/types';
 import { CreateTransactionButton } from '../components/dashboard/CreateTransactionButton';
 
 /**
@@ -95,54 +95,36 @@ export const Dashboard = () => {
 		}));
 	}, [summary, theme]);
 
-	// Loading state
-	if (summaryInfo.status === FetchState.LOADING) {
-		return (
-			<Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
-				<CircularProgress />
-			</Box>
-		);
-	}
-
-	// Error state
-	if (summaryInfo.status === FetchState.ERROR) {
-		return (
-			<Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
-				<Typography variant="h6" color="error">
-					{summaryInfo.error?.message || t('error.generic')}
-				</Typography>
-			</Box>
-		);
-	}
-
 	return (
-		<Box sx={{ pb: 2 }}>
-			{/* Header with balance and month selector */}
-			<DashboardHeader
-				totalBalance={summaryData.totalBalance}
-				selectedMonth={selectedMonth}
-				onMonthChange={setSelectedMonth}
-			/>
+		<PageStateHandler fetchInfo={summaryInfo}>
+			<Box sx={{ pb: 2 }}>
+				{/* Header with balance and month selector */}
+				<DashboardHeader
+					totalBalance={summaryData.totalBalance}
+					selectedMonth={selectedMonth}
+					onMonthChange={setSelectedMonth}
+				/>
 
-			{/* Summary Cards */}
-			<Box sx={{ mb: 2 }}>
-				<SummaryCards income={summaryData.income} expenses={summaryData.expenses} />
-			</Box>
-
-			{/* Expense Breakdown Chart */}
-			{expenseBreakdown.length > 0 && (
+				{/* Summary Cards */}
 				<Box sx={{ mb: 2 }}>
-					<ExpenseBreakdown data={expenseBreakdown} />
+					<SummaryCards income={summaryData.income} expenses={summaryData.expenses} />
 				</Box>
-			)}
-			<RecentTransactions
-				transactions={summary?.recent_transactions || []}
-				onTransactionSaved={async () => {
-					// Refetch dashboard summary to get updated recent transactions
-					await dispatch(getDashboardSummary(selectedMonth)).unwrap();
-				}}
-			/>
-			<CreateTransactionButton selectedMonth={selectedMonth} />
-		</Box>
+
+				{/* Expense Breakdown Chart */}
+				{expenseBreakdown.length > 0 && (
+					<Box sx={{ mb: 2 }}>
+						<ExpenseBreakdown data={expenseBreakdown} />
+					</Box>
+				)}
+				<RecentTransactions
+					transactions={summary?.recent_transactions || []}
+					onTransactionSaved={async () => {
+						// Refetch dashboard summary to get updated recent transactions
+						await dispatch(getDashboardSummary(selectedMonth)).unwrap();
+					}}
+				/>
+				<CreateTransactionButton selectedMonth={selectedMonth} />
+			</Box>
+		</PageStateHandler>
 	);
 };

@@ -1,7 +1,8 @@
-import { Box, Button, Card, CardContent, CircularProgress, Typography } from '@mui/material';
+import { Box, Button, Card, CardContent, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CreateOrUpdateTransactionModal } from '../components/common/CreateOrUpdateTransactionModal';
+import { PageStateHandler } from '../components/common/PageStateHandler';
 import { TransactionResponse } from '@/shared';
 import { type DateRange } from '../components/common/DateRangePicker';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
@@ -76,8 +77,6 @@ export const Transactions = () => {
 		);
 	};
 
-	const isLoading = info.status === FetchState.LOADING && !transactions.length;
-
 	const handleOpenCreate = () => {
 		setSelectedTransaction(null);
 		setIsModalOpen(true);
@@ -98,7 +97,7 @@ export const Transactions = () => {
 
 		// Clear selected transaction to prevent stale data
 		setSelectedTransaction(null);
-		
+
 		dispatch(clearTransactions());
 		await dispatch(
 			getTransactions({
@@ -111,7 +110,7 @@ export const Transactions = () => {
 	};
 
 	return (
-		<>
+		<PageStateHandler fetchInfo={info} showLoadingCondition={!transactions.length}>
 			<Box
 				sx={{
 					display: 'flex',
@@ -131,13 +130,7 @@ export const Transactions = () => {
 				setIsCreateOpen={handleOpenCreate}
 			/>
 
-			{isLoading && (
-				<Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
-					<CircularProgress />
-				</Box>
-			)}
-
-			{!isLoading && !transactions.length && (
+			{!transactions.length && (
 				<Card elevation={2}>
 					<CardContent>
 						<Typography variant="body2" color="text.secondary">
@@ -164,6 +157,6 @@ export const Transactions = () => {
 				onUpdated={handleTransactionSaved}
 				transaction={selectedTransaction}
 			/>
-		</>
+		</PageStateHandler>
 	);
 };
