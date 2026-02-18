@@ -7,10 +7,17 @@ import {
 	UpdateTransactionRequest,
 } from '@/shared';
 import { BadRequestException } from '@/src-backend/apps/common';
-import { CategoryNotFoundException, TransactionNotFoundException } from '@/src-backend/apps/transactions/exceptions/transaction';
+import {
+	CategoryNotFoundException,
+	TransactionNotFoundException,
+} from '@/src-backend/apps/transactions/exceptions/transaction';
 import { initDbConnect } from '@/src-backend/db';
 
-export async function createTransaction(env: Env, userId: number, transactionData: CreateTransactionRequest): Promise<Transaction> {
+export async function createTransaction(
+	env: Env,
+	userId: number,
+	transactionData: CreateTransactionRequest,
+): Promise<Transaction> {
 	const db = initDbConnect(env);
 	const d1Client = db.$client;
 
@@ -61,7 +68,7 @@ export async function createTransaction(env: Env, userId: number, transactionDat
 				created_at,
 				updated_at,
 				deleted_at
-		`
+		`,
 		)
 		.bind(
 			userId,
@@ -72,7 +79,7 @@ export async function createTransaction(env: Env, userId: number, transactionDat
 			description,
 			transactionData.occurred_at,
 			transactionData.category_id, // For WHERE EXISTS check
-			userId // For WHERE EXISTS check
+			userId, // For WHERE EXISTS check
 		)
 		.first<Transaction>();
 
@@ -87,7 +94,7 @@ export async function updateTransaction(
 	env: Env,
 	userId: number,
 	transactionId: number,
-	updateData: UpdateTransactionRequest
+	updateData: UpdateTransactionRequest,
 ): Promise<Transaction> {
 	const db = initDbConnect(env);
 	const d1Client = db.$client;
@@ -238,7 +245,7 @@ export async function deleteTransaction(env: Env, userId: number, transactionId:
 			SET deleted_at = unixepoch()
 			WHERE id = ? AND user_id = ? AND deleted_at IS NULL
 			RETURNING id
-		`
+		`,
 		)
 		.bind(transactionId, userId)
 		.first<{ id: number }>();
@@ -248,7 +255,11 @@ export async function deleteTransaction(env: Env, userId: number, transactionId:
 	}
 }
 
-export async function getTransactionById(env: Env, userId: number, transactionId: number): Promise<TransactionResponse> {
+export async function getTransactionById(
+	env: Env,
+	userId: number,
+	transactionId: number,
+): Promise<TransactionResponse> {
 	const db = initDbConnect(env);
 	const d1Client = db.$client;
 
@@ -275,7 +286,7 @@ export async function getTransactionById(env: Env, userId: number, transactionId
 			FROM transactions t
 			INNER JOIN categories c ON t.category_id = c.id AND c.deleted_at IS NULL
 			WHERE t.id = ? AND t.user_id = ? AND t.deleted_at IS NULL
-		`
+		`,
 		)
 		.bind(transactionId, userId)
 		.first<{
@@ -300,15 +311,26 @@ export async function getTransactionById(env: Env, userId: number, transactionId
 		throw new TransactionNotFoundException('Transaction not found or not accessible');
 	}
 
+	// Validate category fields exist (should always be present with INNER JOIN, but defensive check)
+	if (!result.category_id_full || !result.category_type || !result.category_name) {
+		console.error('Transaction missing category data:', {
+			transactionId: result.id,
+			category_id: result.category_id,
+			category_id_full: result.category_id_full,
+			category_type: result.category_type,
+			category_name: result.category_name,
+		});
+	}
+
 	// Transform to TransactionResponse with category object
 	return {
 		id: result.id,
 		user_id: result.user_id,
 		category_id: result.category_id,
 		category: {
-			id: result.category_id_full,
-			type: result.category_type,
-			name: result.category_name,
+			id: result.category_id_full || result.category_id, // Fallback to category_id if category_id_full is null
+			type: result.category_type || 'expense', // Default to expense if type is null
+			name: result.category_name || 'Unknown Category', // Default name if null
 			icon: result.category_icon,
 			color: result.category_color,
 		},
@@ -322,7 +344,11 @@ export async function getTransactionById(env: Env, userId: number, transactionId
 	};
 }
 
-export async function getTransactions(env: Env, userId: number, filters: GetTransactionsFilters): Promise<GetTransactionsResponse> {
+export async function getTransactions(
+	env: Env,
+	userId: number,
+	filters: GetTransactionsFilters,
+): Promise<GetTransactionsResponse> {
 	const db = initDbConnect(env);
 	const d1Client = db.$client;
 
@@ -360,7 +386,7 @@ export async function getTransactions(env: Env, userId: number, filters: GetTran
 				WHERE id IN (${placeholders})
 				AND (user_id = ? OR user_id IS NULL)
 				AND deleted_at IS NULL
-			`
+			`,
 			)
 			.bind(...filters.category_ids, userId)
 			.first<{ count: number }>();

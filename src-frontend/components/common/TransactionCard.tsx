@@ -36,8 +36,16 @@ export const TransactionCard = ({
 }: TransactionCardProps) => {
 	const displayCurrency = currency || transaction.currency || 'KZT';
 	const theme = useTheme();
-	const isIncome = transaction.category.type === 'income';
-	const IconComponent = getCategoryIconComponent(transaction.category.icon, transaction.category.type);
+	
+	// Defensive check for category - handle cases where category might be undefined/null
+	const category = transaction.category;
+	if (!category) {
+		console.error('Transaction missing category:', transaction);
+	}
+	
+	const categoryType = category?.type || 'expense'; // Default to expense if category is missing
+	const isIncome = categoryType === 'income';
+	const IconComponent = getCategoryIconComponent(category?.icon || null, categoryType);
 
 	const MAX_LENGTH = 40;
 	const baseTitle = transaction.title;
@@ -55,7 +63,7 @@ export const TransactionCard = ({
 			<ListItemAvatar>
 				<Avatar
 					sx={{
-						bgcolor: transaction.category.color || theme.palette.primary.main,
+						bgcolor: category?.color || theme.palette.primary.main,
 						width: 44,
 						height: 44,
 					}}
@@ -67,7 +75,7 @@ export const TransactionCard = ({
 				primary={<Typography variant="body1">{title}</Typography>}
 				secondary={
 					<Typography variant="body2" color="text.secondary">
-						{transaction.category.name}
+						{category?.name || 'Unknown Category'}
 					</Typography>
 				}
 			/>
@@ -78,7 +86,7 @@ export const TransactionCard = ({
 						color: isIncome ? 'success.main' : 'text.primary',
 					}}
 				>
-					{formatTransactionAmount(transaction.amount, transaction.category.type, displayCurrency)}
+					{formatTransactionAmount(transaction.amount, categoryType, displayCurrency)}
 				</Typography>
 				<Typography variant="body2" color="text.secondary">
 					{rightLabel}
