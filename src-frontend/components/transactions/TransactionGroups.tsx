@@ -12,9 +12,10 @@ type TransactionDayGroup = {
 
 interface TransactionGroupsProps {
 	transactions: TransactionResponse[];
+	onTransactionClick?: (transaction: TransactionResponse) => void;
 }
 
-export const TransactionGroups = ({ transactions }: TransactionGroupsProps) => {
+export const TransactionGroups = ({ transactions, onTransactionClick }: TransactionGroupsProps) => {
 	const { t } = useTranslation();
 
 	const renderTransactionTime = (timestamp: number) => {
@@ -82,6 +83,7 @@ export const TransactionGroups = ({ transactions }: TransactionGroupsProps) => {
 												currency={transaction.currency}
 												rightLabel={renderTransactionTime(transaction.occurred_at)}
 												listItemProps={{ sx: { px: 2, py: 1.5 } }}
+												onClick={onTransactionClick ? () => onTransactionClick(transaction) : undefined}
 											/>
 											{!isLast && <Divider />}
 										</Box>

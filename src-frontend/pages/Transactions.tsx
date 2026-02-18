@@ -1,7 +1,8 @@
 import { Box, Button, Card, CardContent, CircularProgress, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CreateTransactionModal } from '../components/common/CreateTransactionModal';
+import { CreateOrUpdateTransactionModal } from '../components/common/CreateOrUpdateTransactionModal';
+import { TransactionResponse } from '@/shared';
 import { type DateRange } from '../components/common/DateRangePicker';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import {
@@ -42,7 +43,8 @@ export const Transactions = () => {
 	const [typeFilter, setTypeFilter] = useState<TransactionTypeFilter>('all');
 	const [dateRange, setDateRange] = useState<DateRange>(getDefaultDateRange);
 
-	const [isCreateOpen, setIsCreateOpen] = useState(false);
+	const [isModalOpen, setIsModalOpen] = useState(false);
+	const [selectedTransaction, setSelectedTransaction] = useState<TransactionResponse | null>(null);
 
 	useEffect(() => {
 		const { from, to } = dateRangeToUnix(dateRange);
@@ -76,22 +78,36 @@ export const Transactions = () => {
 
 	const isLoading = info.status === FetchState.LOADING && !transactions.length;
 
-	const handleCloseCreate = () => {
-		setIsCreateOpen(false);
+	const handleOpenCreate = () => {
+		setSelectedTransaction(null);
+		setIsModalOpen(true);
 	};
 
-	const handleCreated = () => {
+	const handleOpenUpdate = (transaction: TransactionResponse) => {
+		setSelectedTransaction(transaction);
+		setIsModalOpen(true);
+	};
+
+	const handleCloseModal = () => {
+		setIsModalOpen(false);
+		setSelectedTransaction(null);
+	};
+
+	const handleTransactionSaved = async () => {
 		const { from, to } = dateRangeToUnix(dateRange);
 
+		// Clear selected transaction to prevent stale data
+		setSelectedTransaction(null);
+		
 		dispatch(clearTransactions());
-		dispatch(
+		await dispatch(
 			getTransactions({
 				from,
 				to,
 				type: typeFilter === 'all' ? undefined : typeFilter,
 				limit: 20,
 			}),
-		);
+		).unwrap();
 	};
 
 	return (
@@ -112,7 +128,7 @@ export const Transactions = () => {
 				setTypeFilter={setTypeFilter}
 				dateRange={dateRange}
 				setDateRange={setDateRange}
-				setIsCreateOpen={setIsCreateOpen}
+				setIsCreateOpen={handleOpenCreate}
 			/>
 
 			{isLoading && (
@@ -131,7 +147,7 @@ export const Transactions = () => {
 				</Card>
 			)}
 
-			<TransactionGroups transactions={transactions} />
+			<TransactionGroups transactions={transactions} onTransactionClick={handleOpenUpdate} />
 
 			{nextCursor && transactions.length > 0 && (
 				<Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
@@ -141,7 +157,13 @@ export const Transactions = () => {
 				</Box>
 			)}
 
-			<CreateTransactionModal open={isCreateOpen} onClose={handleCloseCreate} onCreated={handleCreated} />
+			<CreateOrUpdateTransactionModal
+				open={isModalOpen}
+				onClose={handleCloseModal}
+				onCreated={handleTransactionSaved}
+				onUpdated={handleTransactionSaved}
+				transaction={selectedTransaction}
+			/>
 		</>
 	);
 };

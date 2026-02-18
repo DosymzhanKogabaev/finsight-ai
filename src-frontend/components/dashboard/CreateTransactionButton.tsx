@@ -1,7 +1,7 @@
 import AddIcon from '@mui/icons-material/Add';
 import { Fab } from '@mui/material';
 import { useState } from 'react';
-import { CreateTransactionModal } from '../common/CreateTransactionModal';
+import { CreateOrUpdateTransactionModal } from '../common/CreateOrUpdateTransactionModal';
 import { useAppDispatch } from '@/src-frontend/redux/hooks';
 import { getDashboardSummary } from '@/src-frontend/redux/slices/dashboard/asyncReducers';
 
@@ -40,7 +40,7 @@ export const CreateTransactionButton = ({ selectedMonth }: CreateTransactionButt
 			>
 				<AddIcon />
 			</Fab>
-			<CreateTransactionModal
+			<CreateOrUpdateTransactionModal
 				open={isCreateTransactionOpen}
 				onClose={handleCloseCreateTransaction}
 				onCreated={handleTransactionCreated}

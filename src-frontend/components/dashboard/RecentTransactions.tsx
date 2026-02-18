@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { MainRoutes } from '../../routes/routes/main';
 import { TransactionCard } from '../common/TransactionCard';
+import { useState } from 'react';
+import { CreateOrUpdateTransactionModal } from '../common/CreateOrUpdateTransactionModal';
 
 interface RecentTransactionsProps {
 	transactions: TransactionResponse[];
@@ -13,15 +15,21 @@ interface RecentTransactionsProps {
 	 * If not provided, uses currency from each transaction
 	 */
 	currency?: string;
+	/**
+	 * Callback to refresh the dashboard data after transaction is created/updated
+	 */
+	onTransactionSaved?: () => void | Promise<void>;
 }
 
 /**
  * Recent Transactions Component
  * Displays a list of recent transactions with category icons, amounts, and dates
  */
-export const RecentTransactions = ({ transactions, currency }: RecentTransactionsProps) => {
+export const RecentTransactions = ({ transactions, currency, onTransactionSaved }: RecentTransactionsProps) => {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
+	const [selectedTransaction, setSelectedTransaction] = useState<TransactionResponse | null>(null);
+	const [isModalOpen, setIsModalOpen] = useState(false);
 
 	const formatDate = (timestamp: number) => {
 		const date = new Date(timestamp * 1000);
@@ -32,6 +40,11 @@ export const RecentTransactions = ({ transactions, currency }: RecentTransaction
 
 	const handleViewAll = () => {
 		navigate(MainRoutes.TRANSACTIONS);
+	};
+
+	const handleTransactionClick = (transaction: TransactionResponse) => {
+		setSelectedTransaction(transaction);
+		setIsModalOpen(true);
 	};
 
 	if (transactions.length === 0) {
@@ -66,9 +79,7 @@ export const RecentTransactions = ({ transactions, currency }: RecentTransaction
 							},
 						}}
 					>
-						<Typography variant="body2">
-							{t('dashboard.viewAll')}
-						</Typography>
+						<Typography variant="body2">{t('dashboard.viewAll')}</Typography>
 						<ChevronRightIcon sx={{ fontSize: 20 }} />
 					</Box>
 				</Box>
@@ -84,6 +95,7 @@ export const RecentTransactions = ({ transactions, currency }: RecentTransaction
 									currency={currency}
 									rightLabel={formatDate(transaction.occurred_at)}
 									listItemProps={{ sx: { px: 0, py: 1.5 } }}
+									onClick={() => handleTransactionClick(transaction)}
 								/>
 								{!isLast && <Divider />}
 							</Box>
@@ -91,6 +103,24 @@ export const RecentTransactions = ({ transactions, currency }: RecentTransaction
 					})}
 				</List>
 			</CardContent>
+			<CreateOrUpdateTransactionModal
+				open={isModalOpen}
+				onClose={() => {
+					setIsModalOpen(false);
+					setSelectedTransaction(null);
+				}}
+				onCreated={async () => {
+					if (onTransactionSaved) {
+						await onTransactionSaved();
+					}
+				}}
+				onUpdated={async () => {
+					if (onTransactionSaved) {
+						await onTransactionSaved();
+					}
+				}}
+				transaction={selectedTransaction}
+			/>
 		</Card>
 	);
 };

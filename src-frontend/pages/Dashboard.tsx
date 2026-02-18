@@ -135,7 +135,13 @@ export const Dashboard = () => {
 					<ExpenseBreakdown data={expenseBreakdown} />
 				</Box>
 			)}
-			<RecentTransactions transactions={summary?.recent_transactions || []} />
+			<RecentTransactions
+				transactions={summary?.recent_transactions || []}
+				onTransactionSaved={async () => {
+					// Refetch dashboard summary to get updated recent transactions
+					await dispatch(getDashboardSummary(selectedMonth)).unwrap();
+				}}
+			/>
 			<CreateTransactionButton selectedMonth={selectedMonth} />
 		</Box>
 	);

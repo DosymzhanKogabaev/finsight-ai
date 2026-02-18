@@ -26,6 +26,10 @@ interface TransactionCardProps {
 	 * Optional props to customize the underlying MUI ListItem
 	 */
 	listItemProps?: ListItemProps;
+	/**
+	 * Optional click handler for the transaction card
+	 */
+	onClick?: () => void;
 }
 
 export const TransactionCard = ({
@@ -33,6 +37,7 @@ export const TransactionCard = ({
 	currency,
 	rightLabel,
 	listItemProps,
+	onClick,
 }: TransactionCardProps) => {
 	const displayCurrency = currency || transaction.currency || 'KZT';
 	const theme = useTheme();
@@ -54,9 +59,11 @@ export const TransactionCard = ({
 	return (
 		<ListItem
 			{...listItemProps}
+			{...(onClick ? { onClick } : {})}
 			sx={{
 				px: 0,
 				py: 1.5,
+				cursor: onClick ? 'pointer' : 'default',
 				...(listItemProps?.sx || {}),
 			}}
 		>

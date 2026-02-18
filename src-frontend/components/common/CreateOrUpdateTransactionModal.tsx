@@ -1,3 +1,4 @@
+import { TransactionResponse } from '@/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -14,18 +15,23 @@ import {
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { getCategories } from '../../redux/slices/categories/asyncReducers';
 import { selectCategories, selectGetCategoriesInfo } from '../../redux/slices/categories/categoriesSlice';
-import { createTransaction } from '../../redux/slices/transactions/asyncReducers';
-import { selectCreateTransactionInfo } from '../../redux/slices/transactions/transactionsSlice';
+import { createTransaction, updateTransaction } from '../../redux/slices/transactions/asyncReducers';
+import {
+	selectCreateTransactionInfo,
+	selectUpdateTransactionInfo,
+} from '../../redux/slices/transactions/transactionsSlice';
 import { FetchState } from '../../redux/types';
 import { getErrorMessage } from '../../utils/errorHandler';
 import { PillToggleGroup } from './PillToggleGroup';
 
 type TransactionType = 'income' | 'expense';
 
-interface CreateTransactionModalProps {
+interface CreateOrUpdateTransactionModalProps {
 	open: boolean;
 	onClose: () => void;
-	onCreated?: () => void;
+	onCreated?: () => void | Promise<void>;
+	onUpdated?: () => void | Promise<void>;
+	transaction?: TransactionResponse | null; // If provided, modal is in update mode
 }
 
 const getTodayString = () => {
@@ -36,7 +42,25 @@ const getTodayString = () => {
 	return `${year}-${month}-${day}`;
 };
 
-export const CreateTransactionModal = ({ open, onClose, onCreated }: CreateTransactionModalProps) => {
+const unixToDateString = (timestamp: number) => {
+	const date = new Date(timestamp * 1000);
+	const year = date.getFullYear();
+	const month = String(date.getMonth() + 1).padStart(2, '0');
+	const day = String(date.getDate()).padStart(2, '0');
+	return `${year}-${month}-${day}`;
+};
+
+const formatAmountFromMinorUnits = (amountInMinorUnits: number) => {
+	return (amountInMinorUnits / 100).toString();
+};
+
+export const CreateOrUpdateTransactionModal = ({
+	open,
+	onClose,
+	onCreated,
+	onUpdated,
+	transaction,
+}: CreateOrUpdateTransactionModalProps) => {
 	const { t } = useTranslation();
 	const dispatch = useAppDispatch();
 
@@ -46,6 +70,12 @@ export const CreateTransactionModal = ({ open, onClose, onCreated }: CreateTrans
 	const categories = useAppSelector(selectCategories);
 	const categoriesInfo = useAppSelector(selectGetCategoriesInfo);
 	const createInfo = useAppSelector(selectCreateTransactionInfo);
+	const updateInfo = useAppSelector(selectUpdateTransactionInfo);
+
+	const isUpdateMode = !!transaction;
+	const isSubmitting = isUpdateMode
+		? updateInfo.status === FetchState.LOADING
+		: createInfo.status === FetchState.LOADING;
 
 	const [type, setType] = useState<TransactionType>('expense');
 	const [categoryId, setCategoryId] = useState<number | ''>('');
@@ -56,20 +86,30 @@ export const CreateTransactionModal = ({ open, onClose, onCreated }: CreateTrans
 	const [formError, setFormError] = useState<string | null>(null);
 	const [fieldErrors, setFieldErrors] = useState<{ title?: string; category?: string; amount?: string }>({});
 
-	const isSubmitting = createInfo.status === FetchState.LOADING;
-
 	const filteredCategories = useMemo(() => categories.filter((category) => category.type === type), [categories, type]);
 
 	useEffect(() => {
 		if (!open) return;
 
-		// Reset form when modal opens
-		setType('expense');
-		setCategoryId('');
-		setAmount('');
-		setDate(getTodayString());
-		setTitle('');
-		setDescription('');
+		if (isUpdateMode && transaction) {
+			// Pre-populate form with transaction data
+			const categoryType = transaction.category?.type || 'expense';
+			setType(categoryType);
+			setCategoryId(transaction.category_id);
+			setAmount(formatAmountFromMinorUnits(transaction.amount));
+			setDate(unixToDateString(transaction.occurred_at));
+			setTitle(transaction.title);
+			setDescription(transaction.description || '');
+		} else {
+			// Reset form for create mode
+			setType('expense');
+			setCategoryId('');
+			setAmount('');
+			setDate(getTodayString());
+			setTitle('');
+			setDescription('');
+		}
+
 		setFormError(null);
 		setFieldErrors({});
 
@@ -77,12 +117,20 @@ export const CreateTransactionModal = ({ open, onClose, onCreated }: CreateTrans
 		if (!categories.length && categoriesInfo.status === FetchState.IDLE) {
 			dispatch(getCategories());
 		}
-	}, [open, categories.length, categoriesInfo.status, dispatch]);
+	}, [open, isUpdateMode, transaction, categories.length, categoriesInfo.status, dispatch]);
 
 	const handleTypeChange = (newType: TransactionType) => {
 		setType(newType);
-		// Reset selected category when switching type
-		setCategoryId('');
+		// Reset selected category when switching type (only in create mode)
+		if (!isUpdateMode) {
+			setCategoryId('');
+		} else {
+			// In update mode, if current category doesn't match new type, reset it
+			const currentCategory = categories.find((c) => c.id === categoryId);
+			if (currentCategory && currentCategory.type !== newType) {
+				setCategoryId('');
+			}
+		}
 	};
 
 	const validate = () => {
@@ -118,18 +166,61 @@ export const CreateTransactionModal = ({ open, onClose, onCreated }: CreateTrans
 		const occurredAt = Math.floor(new Date(`${date}T00:00:00`).getTime() / 1000);
 
 		try {
-			await dispatch(
-				createTransaction({
-					category_id: categoryId as number,
-					amount: amountInMinorUnits,
-					occurred_at: occurredAt,
-					title: title.trim(),
-					description: description || undefined,
-				}),
-			).unwrap();
+			if (isUpdateMode && transaction) {
+				// Update existing transaction
+				const updateData: {
+					category_id?: number;
+					amount?: number;
+					occurred_at?: number;
+					title?: string;
+					description?: string;
+				} = {};
 
-			if (onCreated) {
-				onCreated();
+				// Only include fields that have changed
+				if (transaction.category_id !== categoryId) {
+					updateData.category_id = categoryId as number;
+				}
+				if (transaction.amount !== amountInMinorUnits) {
+					updateData.amount = amountInMinorUnits;
+				}
+				if (transaction.occurred_at !== occurredAt) {
+					updateData.occurred_at = occurredAt;
+				}
+				if (transaction.title !== title.trim()) {
+					updateData.title = title.trim();
+				}
+				if ((transaction.description || '') !== description) {
+					updateData.description = description || undefined;
+				}
+
+				// Only update if there are changes
+				if (Object.keys(updateData).length > 0) {
+					await dispatch(
+						updateTransaction({
+							id: transaction.id,
+							body: updateData,
+						}),
+					).unwrap();
+
+					if (onUpdated) {
+						await onUpdated();
+					}
+				}
+			} else {
+				// Create new transaction
+				await dispatch(
+					createTransaction({
+						category_id: categoryId as number,
+						amount: amountInMinorUnits,
+						occurred_at: occurredAt,
+						title: title.trim(),
+						description: description || undefined,
+					}),
+				).unwrap();
+
+				if (onCreated) {
+					await onCreated();
+				}
 			}
 
 			onClose();
@@ -143,10 +234,14 @@ export const CreateTransactionModal = ({ open, onClose, onCreated }: CreateTrans
 		onClose();
 	};
 
+	const modalTitle = isUpdateMode
+		? t('transactions.update', { defaultValue: 'Update Transaction' })
+		: t('transactions.create');
+
 	return (
 		<Dialog open={open} onClose={handleClose} fullWidth maxWidth="xs">
 			<form onSubmit={handleSubmit} noValidate>
-				<DialogTitle variant="h1">{t('transactions.create')}</DialogTitle>
+				<DialogTitle variant="h1">{modalTitle}</DialogTitle>
 				<DialogContent>
 					<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
 						<TextField
