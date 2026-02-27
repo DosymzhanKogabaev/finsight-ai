@@ -15,6 +15,7 @@ import {
 	TextField,
 	Typography,
 } from '@mui/material';
+
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -28,6 +29,8 @@ export interface DateRange {
 interface DateRangePickerProps {
 	value: DateRange;
 	onChange: (range: DateRange) => void;
+	/** When true, renders the trigger as a plain borderless row instead of an outlined button */
+	borderless?: boolean;
 }
 
 const getPresetRange = (preset: DateRangePreset): DateRange => {
@@ -82,7 +85,7 @@ const inputValueToDate = (value: string): Date => {
 	return new Date(year, month - 1, day);
 };
 
-export const DateRangePicker = ({ value, onChange }: DateRangePickerProps) => {
+export const DateRangePicker = ({ value, onChange, borderless = false }: DateRangePickerProps) => {
 	const { t } = useTranslation();
 	const [open, setOpen] = useState(false);
 	const [selectedPreset, setSelectedPreset] = useState<DateRangePreset | null>(null);
@@ -145,28 +148,51 @@ export const DateRangePicker = ({ value, onChange }: DateRangePickerProps) => {
 		handleClose();
 	};
 
+	const trigger = borderless ? (
+		<Box
+			onClick={handleOpen}
+			sx={{
+				display: 'flex',
+				alignItems: 'center',
+				gap: 1.5,
+				px: 2,
+				py: 1.5,
+				cursor: 'pointer',
+				'&:hover': { bgcolor: 'action.hover' },
+			}}
+		>
+			<CalendarTodayIcon sx={{ fontSize: 20, color: 'text.secondary' }} />
+			<Typography variant="body2" color="text.primary" sx={{ flex: 1, textAlign: 'left' }}>
+				{formatDateRange(value)}
+			</Typography>
+			<ChevronRightIcon sx={{ fontSize: 20, color: 'text.secondary' }} />
+		</Box>
+	) : (
+		<Button
+			variant="outlined"
+			onClick={handleOpen}
+			fullWidth
+			sx={{
+				display: 'flex',
+				alignItems: 'center',
+				gap: 1.5,
+				px: 2,
+				py: 1.5,
+				justifyContent: 'flex-start',
+				textTransform: 'none',
+			}}
+		>
+			<CalendarTodayIcon sx={{ fontSize: 20, color: 'text.secondary' }} />
+			<Typography variant="body2" sx={{ flex: 1, textAlign: 'left' }}>
+				{formatDateRange(value)}
+			</Typography>
+			<ChevronRightIcon sx={{ fontSize: 20, color: 'text.secondary' }} />
+		</Button>
+	);
+
 	return (
 		<>
-			<Button
-				variant="outlined"
-				onClick={handleOpen}
-				fullWidth
-				sx={{
-					display: 'flex',
-					alignItems: 'center',
-					gap: 1.5,
-					px: 2,
-					py: 1.5,
-					justifyContent: 'flex-start',
-					textTransform: 'none',
-				}}
-			>
-				<CalendarTodayIcon sx={{ fontSize: 20, color: 'text.secondary' }} />
-				<Typography variant="body2" sx={{ flex: 1, textAlign: 'left' }}>
-					{formatDateRange(value)}
-				</Typography>
-				<ChevronRightIcon sx={{ fontSize: 20, color: 'text.secondary' }} />
-			</Button>
+			{trigger}
 
 			<Dialog open={open} onClose={handleClose} fullScreen>
 				<DialogContent

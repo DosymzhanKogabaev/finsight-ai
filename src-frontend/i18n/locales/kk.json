@@ -130,7 +130,10 @@
 		"forAPeriod": "Кезең бойынша",
 		"fromDate": "Басталу күні",
 		"toDate": "Аяқталу күні",
-		"transaction": "Транзакция"
+		"transaction": "Транзакция",
+		"periodSummary": "Кезең қорытындысы",
+		"incomeBreakdown": "Кірістер",
+		"expenseBreakdown": "Шығындар"
 	},
 	"categories": {
 		"title": "Санаттар",

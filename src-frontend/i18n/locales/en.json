@@ -130,7 +130,10 @@
 		"forAPeriod": "For a period",
 		"fromDate": "From Date",
 		"toDate": "To Date",
-		"transaction": "Transaction"
+		"transaction": "Transaction",
+		"periodSummary": "Period summary",
+		"incomeBreakdown": "Income",
+		"expenseBreakdown": "Expenses"
 	},
 	"categories": {
 		"title": "Categories",

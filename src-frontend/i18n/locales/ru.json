@@ -130,7 +130,10 @@
 		"forAPeriod": "За период",
 		"fromDate": "С даты",
 		"toDate": "По дату",
-		"transaction": "Транзакция"
+		"transaction": "Транзакция",
+		"periodSummary": "Итоги периода",
+		"incomeBreakdown": "Доходы",
+		"expenseBreakdown": "Расходы"
 	},
 	"categories": {
 		"title": "Категории",

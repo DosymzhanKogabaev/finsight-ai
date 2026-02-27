@@ -128,6 +128,7 @@ export const Transactions = () => {
 				dateRange={dateRange}
 				setDateRange={setDateRange}
 				setIsCreateOpen={handleOpenCreate}
+				transactions={transactions}
 			/>
 
 			{!transactions.length && (
