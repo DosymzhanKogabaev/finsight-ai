@@ -31,6 +31,7 @@ export const TransactionSummaryDialog = ({ open, onClose, transactions }: Transa
 		const expenseMap = new Map<number, CategoryTotal>();
 
 		for (const tx of transactions) {
+			if (!tx.category) continue;
 			const map = tx.category.type === 'income' ? incomeMap : expenseMap;
 			const existing = map.get(tx.category_id);
 			if (existing) {

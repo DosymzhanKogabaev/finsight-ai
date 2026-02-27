@@ -143,7 +143,12 @@
 		"color": "Түс",
 		"create": "Санат жасау",
 		"edit": "Санатты өңдеу",
-		"delete": "Санатты жою"
+		"delete": "Санатты жою",
+		"category": "Санат",
+		"myCategories": "Менің санаттарым",
+		"systemCategories": "Жүйелік санаттар",
+		"noCategories": "Санаттар табылмады",
+		"confirmDelete": "Иә, жою"
 	},
 	"analytics": {
 		"title": "Аналитика",

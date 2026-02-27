@@ -1,6 +1,8 @@
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { CategoryResponse } from '@/shared';
 import {
 	Avatar,
+	Box,
 	Card,
 	ListItem,
 	ListItemAvatar,
@@ -21,14 +23,18 @@ interface CategoryCardProps {
 	 * Optional click handler for the category card
 	 */
 	onClick?: () => void;
+	/**
+	 * When true, shows a lock icon indicating the category cannot be edited
+	 */
+	isSystem?: boolean;
 }
 
-export const CategoryCard = ({ category, listItemProps, onClick }: CategoryCardProps) => {
+export const CategoryCard = ({ category, listItemProps, onClick, isSystem = false }: CategoryCardProps) => {
 	const theme = useTheme();
 	const IconComponent = getCategoryIconComponent(category.icon || null, category.type);
 
 	return (
-		<Card elevation={2} sx={{ mb: 1 }}>
+		<Card elevation={2} sx={{ mb: 1, opacity: isSystem ? 0.75 : 1 }}>
 			<ListItem
 				{...listItemProps}
 				{...(onClick ? { onClick } : {})}
@@ -36,6 +42,7 @@ export const CategoryCard = ({ category, listItemProps, onClick }: CategoryCardP
 					px: 2,
 					py: 1.5,
 					cursor: onClick ? 'pointer' : 'default',
+					'&:hover': onClick ? { bgcolor: 'action.hover' } : undefined,
 					...(listItemProps?.sx || {}),
 				}}
 			>
@@ -58,6 +65,11 @@ export const CategoryCard = ({ category, listItemProps, onClick }: CategoryCardP
 						</Typography>
 					}
 				/>
+				{isSystem && (
+					<Box sx={{ display: 'flex', alignItems: 'center' }}>
+						<LockOutlinedIcon sx={{ fontSize: 18, color: 'text.disabled' }} />
+					</Box>
+				)}
 			</ListItem>
 		</Card>
 	);

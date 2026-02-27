@@ -95,10 +95,10 @@ export const Transactions = () => {
 	const handleTransactionSaved = async () => {
 		const { from, to } = dateRangeToUnix(dateRange);
 
-		// Clear selected transaction to prevent stale data
 		setSelectedTransaction(null);
 
-		dispatch(clearTransactions());
+		// Don't clear first — keep showing existing data while refetching
+		// to avoid the white flash caused by PageStateHandler's loading state
 		await dispatch(
 			getTransactions({
 				from,

@@ -143,7 +143,12 @@
 		"color": "Color",
 		"create": "Create Category",
 		"edit": "Edit Category",
-		"delete": "Delete Category"
+		"delete": "Delete Category",
+		"category": "Category",
+		"myCategories": "My categories",
+		"systemCategories": "System categories",
+		"noCategories": "No categories found",
+		"confirmDelete": "Yes, delete"
 	},
 	"analytics": {
 		"title": "Analytics",

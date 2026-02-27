@@ -22,6 +22,7 @@ export const PeriodSummaryRow = ({ transactions }: PeriodSummaryRowProps) => {
 		let defaultCurrency = 'KZT';
 
 		for (const tx of transactions) {
+			if (!tx.category) continue;
 			if (tx.category.type === 'income') {
 				totalIncome += tx.amount;
 			} else {

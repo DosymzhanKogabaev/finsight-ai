@@ -42,6 +42,10 @@ import TrendingUpOutlinedIcon from '@mui/icons-material/TrendingUpOutlined';
 import WaterDropOutlinedIcon from '@mui/icons-material/WaterDropOutlined';
 import WifiOutlinedIcon from '@mui/icons-material/WifiOutlined';
 import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined';
+import SavingsOutlinedIcon from '@mui/icons-material/SavingsOutlined';
+import DiamondOutlinedIcon from '@mui/icons-material/DiamondOutlined';
+import SpaOutlinedIcon from '@mui/icons-material/SpaOutlined';
+import LocalBarOutlinedIcon from '@mui/icons-material/LocalBarOutlined';
 import { SvgIconComponent } from '@mui/icons-material';
 
 /**
@@ -101,6 +105,10 @@ export const CATEGORY_ICON_MAP: Record<string, SvgIconComponent> = {
 	pets: PetsOutlinedIcon,
 	favorite: FavoriteBorderOutlinedIcon,
 	credit_card: CreditCardOutlinedIcon,
+	savings: SavingsOutlinedIcon,
+	diamond: DiamondOutlinedIcon,
+	spa: SpaOutlinedIcon,
+	bar: LocalBarOutlinedIcon,
 	more: MoreHorizOutlinedIcon,
 };
 
