@@ -7,7 +7,7 @@ import { z } from 'zod';
 
 const REQUEST_BODY_SCHEMA = z.object({
 	type: z.enum(['income', 'expense']).optional(),
-	name: z.string().min(1).max(100).optional(),
+	name: z.string().min(1).max(20).optional(),
 	icon: z.string().nullable().optional(),
 	color: z.string().nullable().optional(),
 	sort_order: z.number().int().min(0).optional(),
