@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
-import { Analytics, Categories, Dashboard, Home, Profile, SignIn, SignUp, Transactions } from '../pages';
+import { Analytics, Categories, Dashboard, Goals, Home, Profile, SignIn, SignUp, Transactions } from '../pages';
 import { GuestRoute, ProtectedRoute } from '../wrappers';
 import { AuthRoutes, MainRoutes } from './routes';
 
@@ -20,6 +20,14 @@ export const AppRoutes = () => {
 				element={
 					<ProtectedRoute>
 						<Transactions />
+					</ProtectedRoute>
+				}
+			/>
+			<Route
+				path={MainRoutes.GOALS}
+				element={
+					<ProtectedRoute>
+						<Goals />
 					</ProtectedRoute>
 				}
 			/>

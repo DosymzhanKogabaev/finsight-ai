@@ -185,10 +185,11 @@ export const CreateOrUpdateCategoryModal = ({ open, onClose, onSaved, category }
 								onClick={() => setSelectedIcon(iconName)}
 								sx={{
 									p: 0,
-									borderRadius: 2,
+									borderRadius: '50%',
 									cursor: 'pointer',
 									justifySelf: 'center',
 									outline: isSelected ? `2px solid ${theme.palette.primary.main}` : '2px solid transparent',
+									outlineOffset: '2px',
 									transition: 'outline-color 0.15s',
 								}}
 							>

@@ -5,6 +5,7 @@ export enum MainRoutes {
 	HOME = '/',
 	DASHBOARD = '/dashboard',
 	TRANSACTIONS = '/transactions',
+	GOALS = '/goals',
 	ANALYTICS = '/analytics',
 	CATEGORIES = '/categories',
 	PROFILE = '/profile',

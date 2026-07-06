@@ -90,6 +90,7 @@
 	"navigation": {
 		"dashboard": "Басты бет",
 		"transactions": "Транзакциялар",
+		"goals": "Мақсаттар",
 		"analytics": "Аналитика",
 		"categories": "Санаттар"
 	},
@@ -149,6 +150,25 @@
 		"systemCategories": "Жүйелік санаттар",
 		"noCategories": "Санаттар табылмады",
 		"confirmDelete": "Иә, жою"
+	},
+	"goals": {
+		"title": "Мақсаттар",
+		"name": "Атауы",
+		"icon": "Белгіше",
+		"color": "Түс",
+		"create": "Мақсат жасау",
+		"edit": "Мақсатты өңдеу",
+		"delete": "Мақсатты жою",
+		"goal": "Мақсат",
+		"noGoals": "Мақсаттар әлі жоқ",
+		"confirmDelete": "Иә, жою",
+		"targetAmount": "Мақсатты сома",
+		"targetDate": "Мақсатты күн",
+		"noTargetDate": "Күні жоқ",
+		"currentAmount": "Жиналған сома",
+		"contribute": "Қаражат қосу",
+		"contributeTitle": "Мақсатқа қаражат қосу",
+		"amount": "Сома"
 	},
 	"analytics": {
 		"title": "Аналитика",

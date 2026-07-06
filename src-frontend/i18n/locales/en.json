@@ -90,6 +90,7 @@
 	"navigation": {
 		"dashboard": "Dashboard",
 		"transactions": "Transactions",
+		"goals": "Goals",
 		"analytics": "Analytics",
 		"categories": "Categories"
 	},
@@ -149,6 +150,25 @@
 		"systemCategories": "System categories",
 		"noCategories": "No categories found",
 		"confirmDelete": "Yes, delete"
+	},
+	"goals": {
+		"title": "Goals",
+		"name": "Name",
+		"icon": "Icon",
+		"color": "Color",
+		"create": "Create Goal",
+		"edit": "Edit Goal",
+		"delete": "Delete Goal",
+		"goal": "Goal",
+		"noGoals": "No goals yet",
+		"confirmDelete": "Yes, delete",
+		"targetAmount": "Target amount",
+		"targetDate": "Target date",
+		"noTargetDate": "No target date",
+		"currentAmount": "Saved so far",
+		"contribute": "Add funds",
+		"contributeTitle": "Add funds to goal",
+		"amount": "Amount"
 	},
 	"analytics": {
 		"title": "Analytics",

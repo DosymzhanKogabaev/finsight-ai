@@ -90,6 +90,7 @@
 	"navigation": {
 		"dashboard": "Главная",
 		"transactions": "Транзакции",
+		"goals": "Цели",
 		"analytics": "Аналитика",
 		"categories": "Категории"
 	},
@@ -149,6 +150,25 @@
 		"systemCategories": "Системные категории",
 		"noCategories": "Категории не найдены",
 		"confirmDelete": "Да, удалить"
+	},
+	"goals": {
+		"title": "Цели",
+		"name": "Название",
+		"icon": "Иконка",
+		"color": "Цвет",
+		"create": "Создать цель",
+		"edit": "Редактировать цель",
+		"delete": "Удалить цель",
+		"goal": "Цель",
+		"noGoals": "Пока нет целей",
+		"confirmDelete": "Да, удалить",
+		"targetAmount": "Целевая сумма",
+		"targetDate": "Целевая дата",
+		"noTargetDate": "Без даты",
+		"currentAmount": "Уже накоплено",
+		"contribute": "Пополнить",
+		"contributeTitle": "Пополнить цель",
+		"amount": "Сумма"
 	},
 	"analytics": {
 		"title": "Аналитика",

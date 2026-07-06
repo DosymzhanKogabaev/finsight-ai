@@ -22,10 +22,11 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
 	const { t } = useTranslation();
 	const location = useLocation();
 
-	// Show bottom nav on main app pages (dashboard, transactions, analytics, categories)
+	// Show bottom nav on main app pages (dashboard, transactions, goals, analytics, categories)
 	const showBottomNav = [
 		MainRoutes.DASHBOARD,
 		MainRoutes.TRANSACTIONS,
+		MainRoutes.GOALS,
 		MainRoutes.ANALYTICS,
 		MainRoutes.CATEGORIES,
 	].includes(location.pathname as MainRoutes);
