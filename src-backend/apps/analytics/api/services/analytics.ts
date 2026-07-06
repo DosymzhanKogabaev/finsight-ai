@@ -185,6 +185,7 @@ export async function getDashboardSummary(env: Env, userId: number, month: strin
 			AND t.occurred_at >= ?
 			AND t.occurred_at <= ?
 			AND (c.user_id = ? OR c.user_id IS NULL)
+			AND c.type IN ('income', 'expense')
 		ORDER BY t.occurred_at DESC, t.id DESC
 		LIMIT 5
 	`;
