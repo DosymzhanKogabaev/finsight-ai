@@ -61,7 +61,9 @@ export const CreateOrUpdateCategoryModal = ({ open, onClose, onSaved, category }
 		if (open) {
 			if (category) {
 				setName(category.name);
-				setType(category.type);
+				// This modal only manages user-facing income/expense categories;
+				// goal-linked categories are system-managed and never edited here.
+				setType(category.type === 'income' ? 'income' : 'expense');
 				setSelectedColor(category.color || DEFAULT_CATEGORY_COLOR);
 				setSelectedIcon(category.icon || 'more');
 			} else {

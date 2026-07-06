@@ -91,7 +91,11 @@ export const formatAmount = (amount: number, options: FormatAmountOptions = {}):
  * formatTransactionAmount(10000, 'income', 'KZT') // "+₸100.00"
  * formatTransactionAmount(5000, 'expense', 'USD') // "-$50.00"
  */
-export const formatTransactionAmount = (amount: number, type: 'income' | 'expense', currency: string = 'KZT'): string => {
+export const formatTransactionAmount = (
+	amount: number,
+	type: 'income' | 'expense' | 'goal_contribution',
+	currency: string = 'KZT'
+): string => {
 	const currencySymbol = getCurrencySymbol(currency);
 	const sign = type === 'income' ? '+' : '-';
 	const amountInMainCurrency = Math.abs(amount) / 100;

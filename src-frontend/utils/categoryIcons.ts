@@ -120,7 +120,7 @@ export type CategoryIconName = keyof typeof CATEGORY_ICON_MAP;
  */
 export const getCategoryIconComponent = (
 	iconName: string | null,
-	type: 'income' | 'expense'
+	type: 'income' | 'expense' | 'goal_contribution'
 ): SvgIconComponent => {
 	if (iconName && iconName in CATEGORY_ICON_MAP) {
 		return CATEGORY_ICON_MAP[iconName];

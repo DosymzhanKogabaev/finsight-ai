@@ -7,8 +7,9 @@ export const categoriesSchema = sqliteTable('categories', {
 	// null = default category
 	user_id: integer('user_id'),
 
+	// 'goal_contribution' categories are system-managed, one per goal (see goals.category_id)
 	type: text('type', {
-		enum: ['income', 'expense'],
+		enum: ['income', 'expense', 'goal_contribution'],
 	}).notNull(),
 
 	name: text('name').notNull(),

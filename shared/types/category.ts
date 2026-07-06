@@ -4,7 +4,7 @@ export type Category = typeof categoriesSchema.$inferSelect;
 
 export type CategoryInfo = {
 	id: number;
-	type: 'income' | 'expense';
+	type: 'income' | 'expense' | 'goal_contribution';
 	name: string;
 	icon: string | null;
 	color: string | null;

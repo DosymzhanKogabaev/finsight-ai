@@ -105,7 +105,8 @@ export const CreateOrUpdateTransactionModal = ({
 		if (!open) return;
 
 		if (isUpdateMode && transaction) {
-			const categoryType = transaction.category?.type || 'expense';
+			// This modal's type toggle is income/expense only; goal contributions aren't edited here.
+			const categoryType = transaction.category?.type === 'income' ? 'income' : 'expense';
 			setType(categoryType);
 			setCategoryId(transaction.category_id);
 			setAmount(formatAmountFromMinorUnits(transaction.amount));

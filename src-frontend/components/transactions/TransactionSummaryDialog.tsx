@@ -11,7 +11,7 @@ interface CategoryTotal {
 	categoryName: string;
 	categoryIcon: string | null;
 	categoryColor: string | null;
-	categoryType: 'income' | 'expense';
+	categoryType: 'income' | 'expense' | 'goal_contribution';
 	total: number;
 	currency: string;
 }
