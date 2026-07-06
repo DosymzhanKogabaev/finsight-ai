@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Enforces commit messages of the form: type(FIN-123): description
+# Skips merges and other non-authored commit sources (squash, template, etc. still checked).
+
+commit_msg_file="$1"
+commit_source="$2"
+
+if [ "$commit_source" = "merge" ]; then
+	exit 0
+fi
+
+first_line=$(head -n1 "$commit_msg_file")
+
+pattern='^(feat|fix|chore|refactor|test|docs|style|perf|build|ci)\(FIN-[0-9]+\): .+'
+
+if ! [[ "$first_line" =~ $pattern ]]; then
+	echo "error: commit message must match 'type(FIN-123): description'" >&2
+	echo "  got: $first_line" >&2
+	echo "  types: feat|fix|chore|refactor|test|docs|style|perf|build|ci" >&2
+	exit 1
+fi
