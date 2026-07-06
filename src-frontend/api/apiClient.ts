@@ -55,7 +55,7 @@ export class ApiClient {
 							throw new Error('Failed to refresh access token');
 						}
 						this.isRefreshing = false;
-					} catch (refreshError) {
+					} catch (_refreshError) {
 						this.isRefreshing = false;
 						store.dispatch(logout());
 						throw new Error('Token refresh failed');
@@ -187,7 +187,7 @@ export class ApiClient {
 									const responseData = await retryResponse.json();
 									return responseData as T;
 								}
-							} catch (refreshError) {
+							} catch (_refreshError) {
 								this.isRefreshing = false;
 								// Clear user state on refresh failure
 								store.dispatch(logout());
