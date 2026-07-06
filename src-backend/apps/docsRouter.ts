@@ -29,6 +29,12 @@ const API_APPS = {
 		icon: '📊',
 		pathPattern: '/api/analytics/', // Routes starting with this pattern belong to analytics
 	},
+	goals: {
+		title: 'Finsight AI - Goals API',
+		description: 'Financial goals management including creating, reading, updating, deleting, and contributing to goals',
+		icon: '🎯',
+		pathPattern: '/api/goals/', // Routes starting with this pattern belong to goals
+	},
 	// Add more apps here as needed
 };
 
@@ -136,6 +142,11 @@ function filterPathsByApp(paths: any, appName: string): any {
 		} else if (appName === 'analytics') {
 			// For analytics, include analytics-related paths
 			if (path.includes('/analytics/')) {
+				filteredPaths[path] = pathItem;
+			}
+		} else if (appName === 'goals') {
+			// For goals, include goal-related paths
+			if (path.includes('/goals/')) {
 				filteredPaths[path] = pathItem;
 			}
 		}
