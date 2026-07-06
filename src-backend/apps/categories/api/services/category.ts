@@ -52,11 +52,12 @@ export async function getCategoryById(env: Env, userId: number, categoryId: numb
 	const db = initDbConnect(env);
 	const d1Client = db.$client;
 
-	// Users can access their own categories or default categories (user_id IS NULL)
+	// Users can access their own categories or default categories (user_id IS NULL).
+	// goal_contribution categories are system-managed and never exposed here.
 	const result = await d1Client
 		.prepare(
 			`
-			SELECT 
+			SELECT
 				id,
 				user_id,
 				type,
@@ -68,8 +69,9 @@ export async function getCategoryById(env: Env, userId: number, categoryId: numb
 				updated_at,
 				deleted_at
 			FROM categories
-			WHERE id = ? 
+			WHERE id = ?
 			AND (user_id = ? OR user_id IS NULL)
+			AND type != 'goal_contribution'
 			AND deleted_at IS NULL
 		`
 		)
@@ -87,9 +89,10 @@ export async function getCategories(env: Env, userId: number, type?: 'income' | 
 	const db = initDbConnect(env);
 	const d1Client = db.$client;
 
-	// Users can access their own categories or default categories (user_id IS NULL)
+	// Users can access their own categories or default categories (user_id IS NULL).
+	// goal_contribution categories are system-managed and never exposed here.
 	let query = `
-		SELECT 
+		SELECT
 			id,
 			user_id,
 			type,
@@ -102,6 +105,7 @@ export async function getCategories(env: Env, userId: number, type?: 'income' | 
 			deleted_at
 		FROM categories
 		WHERE (user_id = ? OR user_id IS NULL)
+		AND type != 'goal_contribution'
 		AND deleted_at IS NULL
 	`;
 
@@ -164,8 +168,9 @@ export async function updateCategory(env: Env, userId: number, categoryId: numbe
 	updates.push('updated_at = unixepoch()');
 
 	// Build WHERE clause: category must exist, belong to user (not default), not be deleted
-	// Note: Default categories (user_id IS NULL) cannot be updated
-	const whereConditions = ['id = ?', 'user_id = ?', 'deleted_at IS NULL'];
+	// Note: Default categories (user_id IS NULL) and goal_contribution categories
+	// (system-managed via the goals API) cannot be updated here
+	const whereConditions = ['id = ?', 'user_id = ?', "type != 'goal_contribution'", 'deleted_at IS NULL'];
 	values.push(categoryId, userId);
 
 	// Execute single UPDATE query
@@ -194,11 +199,11 @@ export async function updateCategory(env: Env, userId: number, categoryId: numbe
 	if (!result) {
 		// Check if category exists to provide better error message
 		const categoryCheck = await d1Client
-			.prepare('SELECT id, user_id, deleted_at FROM categories WHERE id = ?')
+			.prepare('SELECT id, user_id, type, deleted_at FROM categories WHERE id = ?')
 			.bind(categoryId)
-			.first<{ id: number; user_id: number | null; deleted_at: number | null }>();
+			.first<{ id: number; user_id: number | null; type: string; deleted_at: number | null }>();
 
-		if (!categoryCheck) {
+		if (!categoryCheck || categoryCheck.type === 'goal_contribution') {
 			throw new CategoryNotFoundException('Category not found');
 		}
 
@@ -225,13 +230,14 @@ export async function deleteCategory(env: Env, userId: number, categoryId: numbe
 	const d1Client = db.$client;
 
 	// Soft delete: set deleted_at timestamp
-	// Note: Default categories (user_id IS NULL) cannot be deleted
+	// Note: Default categories (user_id IS NULL) and goal_contribution categories
+	// (system-managed via the goals API) cannot be deleted here
 	const result = await d1Client
 		.prepare(
 			`
 			UPDATE categories
 			SET deleted_at = unixepoch()
-			WHERE id = ? AND user_id = ? AND deleted_at IS NULL
+			WHERE id = ? AND user_id = ? AND type != 'goal_contribution' AND deleted_at IS NULL
 			RETURNING id
 		`
 		)
@@ -241,11 +247,11 @@ export async function deleteCategory(env: Env, userId: number, categoryId: numbe
 	if (!result) {
 		// Check if category exists to provide better error message
 		const categoryCheck = await d1Client
-			.prepare('SELECT id, user_id, deleted_at FROM categories WHERE id = ?')
+			.prepare('SELECT id, user_id, type, deleted_at FROM categories WHERE id = ?')
 			.bind(categoryId)
-			.first<{ id: number; user_id: number | null; deleted_at: number | null }>();
+			.first<{ id: number; user_id: number | null; type: string; deleted_at: number | null }>();
 
-		if (!categoryCheck) {
+		if (!categoryCheck || categoryCheck.type === 'goal_contribution') {
 			throw new CategoryNotFoundException('Category not found');
 		}
 

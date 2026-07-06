@@ -23,6 +23,8 @@ export const PeriodSummaryRow = ({ transactions }: PeriodSummaryRowProps) => {
 
 		for (const tx of transactions) {
 			if (!tx.category) continue;
+			// Goal contributions are savings, not spend/earn — excluded from this summary.
+			if (tx.category.type === 'goal_contribution') continue;
 			if (tx.category.type === 'income') {
 				totalIncome += tx.amount;
 			} else {

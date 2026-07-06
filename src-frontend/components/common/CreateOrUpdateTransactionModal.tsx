@@ -19,6 +19,8 @@ import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { getCategories } from '../../redux/slices/categories/asyncReducers';
 import { selectCategories, selectGetCategoriesInfo } from '../../redux/slices/categories/categoriesSlice';
+import { getGoals } from '../../redux/slices/goals/asyncReducers';
+import { selectGetGoalsInfo, selectGoals } from '../../redux/slices/goals/goalsSlice';
 import { createTransaction, deleteTransaction, updateTransaction } from '../../redux/slices/transactions/asyncReducers';
 import {
 	selectCreateTransactionInfo,
@@ -30,7 +32,7 @@ import { getErrorMessage } from '../../utils/errorHandler';
 import { getCategoryIconComponent } from '../../utils/categoryIcons';
 import { PillToggleGroup } from './PillToggleGroup';
 
-type TransactionType = 'income' | 'expense';
+type TransactionType = 'income' | 'expense' | 'goal_contribution';
 
 interface CreateOrUpdateTransactionModalProps {
 	open: boolean;
@@ -76,6 +78,8 @@ export const CreateOrUpdateTransactionModal = ({
 
 	const categories = useAppSelector(selectCategories);
 	const categoriesInfo = useAppSelector(selectGetCategoriesInfo);
+	const goals = useAppSelector(selectGoals);
+	const goalsInfo = useAppSelector(selectGetGoalsInfo);
 	const createInfo = useAppSelector(selectCreateTransactionInfo);
 	const updateInfo = useAppSelector(selectUpdateTransactionInfo);
 	const deleteInfo = useAppSelector(selectDeleteTransactionInfo);
@@ -96,18 +100,32 @@ export const CreateOrUpdateTransactionModal = ({
 	const [fieldErrors, setFieldErrors] = useState<{ title?: string; category?: string; amount?: string }>({});
 	const [confirmDelete, setConfirmDelete] = useState(false);
 
-	const filteredCategories = useMemo(
-		() => categories.filter((c) => c.type === type),
-		[categories, type],
+	// Goals aren't "categories" in the management sense (see FIN-44/45), but contributing to a
+	// goal is just creating a transaction tagged with that goal's dedicated category — so when
+	// the Goals pill is selected, source the grid from goals instead of the categories list.
+	const goalCategories = useMemo(
+		() =>
+			goals.map((goal) => ({
+				id: goal.category_id,
+				type: 'goal_contribution' as const,
+				name: goal.category.name,
+				icon: goal.category.icon,
+				color: goal.category.color,
+			})),
+		[goals],
 	);
+
+	const filteredCategories = useMemo(() => {
+		if (type === 'goal_contribution') return goalCategories;
+		return categories.filter((c) => c.type === type);
+	}, [categories, goalCategories, type]);
 
 	useEffect(() => {
 		if (!open) return;
 
 		if (isUpdateMode && transaction) {
-			// This modal's type toggle is income/expense only; goal contributions aren't edited here.
-			const categoryType = transaction.category?.type === 'income' ? 'income' : 'expense';
-			setType(categoryType);
+			const categoryType = transaction.category?.type;
+			setType(categoryType === 'income' || categoryType === 'goal_contribution' ? categoryType : 'expense');
 			setCategoryId(transaction.category_id);
 			setAmount(formatAmountFromMinorUnits(transaction.amount));
 			setDate(unixToDateString(transaction.occurred_at));
@@ -129,17 +147,28 @@ export const CreateOrUpdateTransactionModal = ({
 		if (!categories.length && categoriesInfo.status === FetchState.IDLE) {
 			dispatch(getCategories());
 		}
-	}, [open, isUpdateMode, transaction, categories.length, categoriesInfo.status, dispatch]);
+		if (!goals.length && goalsInfo.status === FetchState.IDLE) {
+			dispatch(getGoals());
+		}
+	}, [
+		open,
+		isUpdateMode,
+		transaction,
+		categories.length,
+		categoriesInfo.status,
+		goals.length,
+		goalsInfo.status,
+		dispatch,
+	]);
 
 	const handleTypeChange = (newType: TransactionType) => {
 		setType(newType);
-		if (!isUpdateMode) {
+		const validIds =
+			newType === 'goal_contribution'
+				? goalCategories.map((c) => c.id)
+				: categories.filter((c) => c.type === newType).map((c) => c.id);
+		if (!isUpdateMode || !validIds.includes(categoryId as number)) {
 			setCategoryId('');
-		} else {
-			const currentCategory = categories.find((c) => c.id === categoryId);
-			if (currentCategory && currentCategory.type !== newType) {
-				setCategoryId('');
-			}
 		}
 	};
 
@@ -262,7 +291,7 @@ export const CreateOrUpdateTransactionModal = ({
 				</Typography>
 				<Box sx={{ mb: 3 }}>
 					<PillToggleGroup
-						options={['income', 'expense'] as TransactionType[]}
+						options={[{ value: 'income' }, { value: 'expense' }, { value: 'goal_contribution', label: t('goals.goal') }]}
 						value={type}
 						onChange={handleTypeChange}
 						i18nNamespace="transactions"
@@ -274,7 +303,7 @@ export const CreateOrUpdateTransactionModal = ({
 
 				{/* Category grid */}
 				<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1.5 }}>
-					{t('transactions.category')}
+					{type === 'goal_contribution' ? t('goals.title') : t('transactions.category')}
 				</Typography>
 				<Box
 					sx={{
@@ -346,7 +375,7 @@ export const CreateOrUpdateTransactionModal = ({
 							color="text.secondary"
 							sx={{ gridColumn: '1 / -1', py: 2, textAlign: 'center' }}
 						>
-							{t('categories.noCategories')}
+							{type === 'goal_contribution' ? t('goals.noGoals') : t('categories.noCategories')}
 						</Typography>
 					)}
 				</Box>

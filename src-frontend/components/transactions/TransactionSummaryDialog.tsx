@@ -32,6 +32,8 @@ export const TransactionSummaryDialog = ({ open, onClose, transactions }: Transa
 
 		for (const tx of transactions) {
 			if (!tx.category) continue;
+			// Goal contributions are savings, not spend/earn — excluded from this summary.
+			if (tx.category.type === 'goal_contribution') continue;
 			const map = tx.category.type === 'income' ? incomeMap : expenseMap;
 			const existing = map.get(tx.category_id);
 			if (existing) {
