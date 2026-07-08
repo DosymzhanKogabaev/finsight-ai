@@ -1,6 +1,6 @@
 import { Category } from '@/shared';
 import { getCategories } from '@/src-backend/apps/categories/api/services/category';
-import { handleError, UnauthorizedException } from '@/src-backend/apps/common';
+import { handleError, parseRequestLanguage, UnauthorizedException } from '@/src-backend/apps/common';
 import { OpenAPIRoute } from 'chanfana';
 import { IRequest } from 'itty-router';
 import { z } from 'zod';
@@ -52,7 +52,7 @@ export class PrivateGetCategoriesAPI extends OpenAPIRoute {
 			const query = data.query as { type?: 'income' | 'expense' };
 
 			// Get categories (user_id is taken from request.user.user_id)
-			const categories = await getCategories(env, request.user.user_id, query.type);
+			const categories = await getCategories(env, request.user.user_id, query.type, parseRequestLanguage(request));
 
 			return Response.json(categories);
 		} catch (error) {

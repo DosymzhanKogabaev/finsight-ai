@@ -1,5 +1,5 @@
 import { TransactionResponse } from '@/shared';
-import { handleError, UnauthorizedException } from '@/src-backend/apps/common';
+import { handleError, parseRequestLanguage, UnauthorizedException } from '@/src-backend/apps/common';
 import { getTransactionById } from '@/src-backend/apps/transactions/api/services/transaction';
 import { OpenAPIRoute } from 'chanfana';
 import { IRequest } from 'itty-router';
@@ -59,7 +59,7 @@ export class PrivateGetTransactionAPI extends OpenAPIRoute {
 			const transactionId = data.params.id;
 
 			// Get transaction (user_id is taken from request.user.user_id)
-			const transaction = await getTransactionById(env, request.user.user_id, transactionId);
+			const transaction = await getTransactionById(env, request.user.user_id, transactionId, parseRequestLanguage(request));
 
 			return Response.json(transaction);
 		} catch (error) {

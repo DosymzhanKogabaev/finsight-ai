@@ -1,7 +1,13 @@
 import { DashboardSummaryResponse, TransactionResponse } from '@/shared';
+import { AppLanguage, resolveCategoryName } from '@/src-backend/apps/common';
 import { initDbConnect } from '@/src-backend/db';
 
-export async function getDashboardSummary(env: Env, userId: number, month: string): Promise<DashboardSummaryResponse> {
+export async function getDashboardSummary(
+	env: Env,
+	userId: number,
+	month: string,
+	language: AppLanguage = 'en',
+): Promise<DashboardSummaryResponse> {
 	const db = initDbConnect(env);
 	const d1Client = db.$client;
 
@@ -122,8 +128,9 @@ export async function getDashboardSummary(env: Env, userId: number, month: strin
 
 	// Get expense breakdown
 	const breakdownQuery = `
-		SELECT 
+		SELECT
 			c.id as category_id,
+			c.user_id as category_owner_id,
 			c.name as category_name,
 			c.icon as category_icon,
 			c.color as category_color,
@@ -142,6 +149,7 @@ export async function getDashboardSummary(env: Env, userId: number, month: strin
 
 	const breakdownResults = await d1Client.prepare(breakdownQuery).bind(userId, currentFrom, currentTo, userId).all<{
 		category_id: number;
+		category_owner_id: number | null;
 		category_name: string;
 		category_icon: string | null;
 		category_color: string | null;
@@ -153,7 +161,7 @@ export async function getDashboardSummary(env: Env, userId: number, month: strin
 
 	const expenseBreakdown = breakdownData.map((row) => ({
 		category_id: row.category_id,
-		category_name: row.category_name,
+		category_name: resolveCategoryName(row.category_name, row.category_owner_id, language),
 		category_icon: row.category_icon,
 		category_color: row.category_color,
 		amount: row.total_amount,
@@ -162,7 +170,7 @@ export async function getDashboardSummary(env: Env, userId: number, month: strin
 
 	// Get recent transactions (last 5)
 	const recentTransactionsQuery = `
-		SELECT 
+		SELECT
 			t.id,
 			t.user_id,
 			t.category_id,
@@ -174,6 +182,7 @@ export async function getDashboardSummary(env: Env, userId: number, month: strin
 			t.created_at,
 			t.updated_at,
 			c.id as category_id_full,
+			c.user_id as category_owner_id,
 			c.type as category_type,
 			c.name as category_name,
 			c.icon as category_icon,
@@ -205,6 +214,7 @@ export async function getDashboardSummary(env: Env, userId: number, month: strin
 			created_at: number;
 			updated_at: number;
 			category_id_full: number;
+			category_owner_id: number | null;
 			category_type: 'income' | 'expense';
 			category_name: string;
 			category_icon: string | null;
@@ -218,7 +228,7 @@ export async function getDashboardSummary(env: Env, userId: number, month: strin
 		category: {
 			id: row.category_id_full,
 			type: row.category_type,
-			name: row.category_name,
+			name: resolveCategoryName(row.category_name, row.category_owner_id, language),
 			icon: row.category_icon,
 			color: row.category_color,
 		},

@@ -1,5 +1,5 @@
 import { GetTransactionsFilters, GetTransactionsResponse, TransactionResponse } from '@/shared';
-import { handleError, UnauthorizedException } from '@/src-backend/apps/common';
+import { handleError, parseRequestLanguage, UnauthorizedException } from '@/src-backend/apps/common';
 import { getTransactions } from '@/src-backend/apps/transactions/api/services/transaction';
 import { OpenAPIRoute } from 'chanfana';
 import { IRequest } from 'itty-router';
@@ -69,7 +69,7 @@ export class PrivateGetTransactionsAPI extends OpenAPIRoute {
 			const query = data.query as GetTransactionsFilters;
 
 			// Get transactions with filters
-			const result = await getTransactions(env, request.user.user_id, query);
+			const result = await getTransactions(env, request.user.user_id, query, parseRequestLanguage(request));
 
 			return Response.json(result);
 		} catch (error) {

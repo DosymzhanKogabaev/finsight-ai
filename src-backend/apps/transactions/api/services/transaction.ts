@@ -6,7 +6,7 @@ import {
 	TransactionResponse,
 	UpdateTransactionRequest,
 } from '@/shared';
-import { BadRequestException } from '@/src-backend/apps/common';
+import { AppLanguage, BadRequestException, resolveCategoryName } from '@/src-backend/apps/common';
 import {
 	CategoryNotFoundException,
 	TransactionNotFoundException,
@@ -259,6 +259,7 @@ export async function getTransactionById(
 	env: Env,
 	userId: number,
 	transactionId: number,
+	language: AppLanguage = 'en',
 ): Promise<TransactionResponse> {
 	const db = initDbConnect(env);
 	const d1Client = db.$client;
@@ -267,7 +268,7 @@ export async function getTransactionById(
 	const result = await d1Client
 		.prepare(
 			`
-			SELECT 
+			SELECT
 				t.id,
 				t.user_id,
 				t.category_id,
@@ -279,6 +280,7 @@ export async function getTransactionById(
 				t.created_at,
 				t.updated_at,
 				c.id as category_id_full,
+				c.user_id as category_owner_id,
 				c.type as category_type,
 				c.name as category_name,
 				c.icon as category_icon,
@@ -301,6 +303,7 @@ export async function getTransactionById(
 			created_at: number;
 			updated_at: number;
 			category_id_full: number;
+			category_owner_id: number | null;
 			category_type: 'income' | 'expense';
 			category_name: string;
 			category_icon: string | null;
@@ -330,7 +333,7 @@ export async function getTransactionById(
 		category: {
 			id: result.category_id_full || result.category_id, // Fallback to category_id if category_id_full is null
 			type: result.category_type || 'expense', // Default to expense if type is null
-			name: result.category_name || 'Unknown Category', // Default name if null
+			name: result.category_name ? resolveCategoryName(result.category_name, result.category_owner_id, language) : 'Unknown Category',
 			icon: result.category_icon,
 			color: result.category_color,
 		},
@@ -348,6 +351,7 @@ export async function getTransactions(
 	env: Env,
 	userId: number,
 	filters: GetTransactionsFilters,
+	language: AppLanguage = 'en',
 ): Promise<GetTransactionsResponse> {
 	const db = initDbConnect(env);
 	const d1Client = db.$client;
@@ -437,7 +441,7 @@ export async function getTransactions(
 
 	// Always join with categories to get category info
 	const query = `
-		SELECT 
+		SELECT
 			t.id,
 			t.user_id,
 			t.category_id,
@@ -449,6 +453,7 @@ export async function getTransactions(
 			t.created_at,
 			t.updated_at,
 			c.id as category_id_full,
+			c.user_id as category_owner_id,
 			c.type as category_type,
 			c.name as category_name,
 			c.icon as category_icon,
@@ -477,6 +482,7 @@ export async function getTransactions(
 			created_at: number;
 			updated_at: number;
 			category_id_full: number;
+			category_owner_id: number | null;
 			category_type: 'income' | 'expense';
 			category_name: string;
 			category_icon: string | null;
@@ -495,7 +501,7 @@ export async function getTransactions(
 		category: {
 			id: row.category_id_full,
 			type: row.category_type,
-			name: row.category_name,
+			name: resolveCategoryName(row.category_name, row.category_owner_id, language),
 			icon: row.category_icon,
 			color: row.category_color,
 		},

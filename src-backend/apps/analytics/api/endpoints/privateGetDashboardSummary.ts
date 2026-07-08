@@ -1,5 +1,5 @@
 import { DashboardSummaryResponse, TransactionResponse } from '@/shared';
-import { handleError, UnauthorizedException } from '@/src-backend/apps/common';
+import { handleError, parseRequestLanguage, UnauthorizedException } from '@/src-backend/apps/common';
 import { getDashboardSummary } from '@/src-backend/apps/analytics/api/services/analytics';
 import { OpenAPIRoute } from 'chanfana';
 import { IRequest } from 'itty-router';
@@ -105,7 +105,7 @@ export class PrivateGetDashboardSummaryAPI extends OpenAPIRoute {
 			const data = await this.getValidatedData<typeof this.schema>();
 			const { month } = data.query;
 
-			const summary = await getDashboardSummary(env, userId, month);
+			const summary = await getDashboardSummary(env, userId, month, parseRequestLanguage(request));
 
 			return Response.json(summary);
 		} catch (error) {

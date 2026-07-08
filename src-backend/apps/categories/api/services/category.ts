@@ -1,6 +1,6 @@
 import { Category, CreateCategoryRequest, UpdateCategoryRequest } from '@/shared';
 import { CategoryNotFoundException } from '@/src-backend/apps/categories/exceptions/category';
-import { BadRequestException } from '@/src-backend/apps/common';
+import { AppLanguage, BadRequestException, resolveCategoryName } from '@/src-backend/apps/common';
 import { initDbConnect } from '@/src-backend/db';
 
 export async function createCategory(env: Env, userId: number, categoryData: CreateCategoryRequest): Promise<Category> {
@@ -48,7 +48,7 @@ export async function createCategory(env: Env, userId: number, categoryData: Cre
 	return result;
 }
 
-export async function getCategoryById(env: Env, userId: number, categoryId: number): Promise<Category> {
+export async function getCategoryById(env: Env, userId: number, categoryId: number, language: AppLanguage = 'en'): Promise<Category> {
 	const db = initDbConnect(env);
 	const d1Client = db.$client;
 
@@ -82,10 +82,10 @@ export async function getCategoryById(env: Env, userId: number, categoryId: numb
 		throw new CategoryNotFoundException('Category not found or not accessible');
 	}
 
-	return result;
+	return { ...result, name: resolveCategoryName(result.name, result.user_id, language) };
 }
 
-export async function getCategories(env: Env, userId: number, type?: 'income' | 'expense'): Promise<Category[]> {
+export async function getCategories(env: Env, userId: number, type?: 'income' | 'expense', language: AppLanguage = 'en'): Promise<Category[]> {
 	const db = initDbConnect(env);
 	const d1Client = db.$client;
 
@@ -123,7 +123,7 @@ export async function getCategories(env: Env, userId: number, type?: 'income' | 
 		.bind(...values)
 		.all<Category>();
 
-	return results.results || [];
+	return (results.results || []).map((category) => ({ ...category, name: resolveCategoryName(category.name, category.user_id, language) }));
 }
 
 export async function updateCategory(env: Env, userId: number, categoryId: number, updateData: UpdateCategoryRequest): Promise<Category> {
