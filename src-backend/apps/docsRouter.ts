@@ -35,6 +35,12 @@ const API_APPS = {
 		icon: '🎯',
 		pathPattern: '/api/goals/', // Routes starting with this pattern belong to goals
 	},
+	insights: {
+		title: 'Finsight AI - Insights API',
+		description: 'AI-powered financial insights: transaction aggregation pipeline and analysis generation',
+		icon: '🧠',
+		pathPattern: '/api/insights/', // Routes starting with this pattern belong to insights
+	},
 	// Add more apps here as needed
 };
 
@@ -147,6 +153,11 @@ function filterPathsByApp(paths: any, appName: string): any {
 		} else if (appName === 'goals') {
 			// For goals, include goal-related paths
 			if (path.includes('/goals/')) {
+				filteredPaths[path] = pathItem;
+			}
+		} else if (appName === 'insights') {
+			// For insights, include insights-related paths
+			if (path.includes('/insights/')) {
 				filteredPaths[path] = pathItem;
 			}
 		}
