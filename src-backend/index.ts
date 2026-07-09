@@ -75,6 +75,14 @@ const authRateLimiter = createRateLimiterMiddleware('auth', {
 	gracePeriodMs: 5000,
 });
 
+// Registration gets its own, much stricter scope (per-IP) to slow manual
+// multi-account creation. Separate from `authRateLimiter` so login/refresh
+// aren't affected by this spacing.
+const registerRateLimiter = createRateLimiterMiddleware('register', {
+	millisecondsPerRequest: 3600000, // 1 request per hour per IP
+	gracePeriodMs: 5000,
+});
+
 export default {
 	async fetch(request: IRequest, env: Env, ctx: ExecutionContext): Promise<Response> {
 		try {
@@ -91,12 +99,14 @@ export default {
 			const url = new URL(request.url);
 			const isPrivateRoute = url.pathname.includes('private');
 			const isAuthRoute = url.pathname.includes('/auth/');
+			const isRegisterRoute = url.pathname.includes('/auth/public/register');
 
 			// Apply rate limiting (skip for localhost)
 			const host = request.headers.get('Host');
 			if (!host?.includes('localhost')) {
-				// Use stricter rate limiter for auth routes
-				const rateLimiter = isAuthRoute ? authRateLimiter : apiRateLimiter;
+				// Registration gets its own strict per-IP scope; other auth routes use
+				// the looser burst-protection scope; everything else uses the general one.
+				const rateLimiter = isRegisterRoute ? registerRateLimiter : isAuthRoute ? authRateLimiter : apiRateLimiter;
 				const rateLimitResponse = await rateLimiter(request, env, ctx, async () => null);
 				if (rateLimitResponse) {
 					return applyCors(rateLimitResponse, request);
