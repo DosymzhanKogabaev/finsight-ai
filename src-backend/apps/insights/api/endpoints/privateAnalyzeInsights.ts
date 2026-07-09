@@ -5,9 +5,12 @@ import { OpenAPIRoute } from 'chanfana';
 import { IRequest } from 'itty-router';
 import { z } from 'zod';
 
-const REQUEST_BODY_SCHEMA = z.object({
-	month: z.string().regex(/^\d{4}-\d{2}$/, 'Month must be in YYYY-MM format'),
-}) satisfies z.ZodType<AnalyzeInsightsRequest>;
+const REQUEST_BODY_SCHEMA = z
+	.object({
+		start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'start must be in YYYY-MM-DD format'),
+		end: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'end must be in YYYY-MM-DD format'),
+	})
+	.refine((data) => data.start <= data.end, { message: 'start date must not be after end date', path: ['start'] }) satisfies z.ZodType<AnalyzeInsightsRequest>;
 
 const INSIGHT_SCHEMA = z.object({
 	type: z.enum(['spending_change', 'saving_opportunity', 'goal_progress', 'warning', 'positive']),
@@ -21,6 +24,7 @@ const RESPONSE_SCHEMA = z.object({
 		end: z.string(),
 		label: z.string(),
 	}),
+	currency: z.string(),
 	summary: z.string(),
 	insights: z.array(INSIGHT_SCHEMA),
 	advice: z.string(),
@@ -29,7 +33,7 @@ const RESPONSE_SCHEMA = z.object({
 
 /**
  * POST /api/insights/private/analyze
- * Generates AI-powered financial insights for a given month, enforcing the
+ * Generates AI-powered financial insights for a given date range, enforcing the
  * caller's per-tier monthly token quota (see the Business Plan Confluence page).
  */
 export class PrivateAnalyzeInsightsAPI extends OpenAPIRoute {
@@ -54,9 +58,9 @@ export class PrivateAnalyzeInsightsAPI extends OpenAPIRoute {
 			}
 
 			const data = await this.getValidatedData<typeof this.schema>();
-			const { month } = data.body;
+			const { start, end } = data.body;
 
-			const result = await generateInsights(env, request.user.user_id, month, parseRequestLanguage(request));
+			const result = await generateInsights(env, request.user.user_id, start, end, parseRequestLanguage(request));
 
 			return Response.json(result);
 		} catch (error) {

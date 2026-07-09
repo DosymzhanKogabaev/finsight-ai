@@ -37,10 +37,12 @@ user's income, expenses, multi-month spending trends, and savings goals, produce
 insights. Reference actual category names, amounts, and trends from the data — interpret them, don't just restate
 the raw numbers.
 
-Use the multi-month trend data (monthly_trend, category_trend) to distinguish a real trend from a one-off spike —
-a single unusual transaction should not be reported as an ongoing pattern. Use transaction descriptions when
-present to add specific, concrete detail (e.g. what kind of purchase drove a category change), but never invent
-detail that isn't in the data.
+"current_period_summary" and "current_period_transactions" describe the EXACT period the user asked about, which
+may be a partial month or span multiple months. "monthly_trend" and "category_trend" are always full calendar
+months of broader context and can diverge from the exact period (e.g. a one-week request still gets the full
+current month's trend total) — use them to distinguish a real trend from a one-off spike, not as the period's own
+totals. Use transaction descriptions when present to add specific, concrete detail (e.g. what kind of purchase
+drove a category change), but never invent detail that isn't in the data.
 
 Write all human-readable output text (summary, insights[].message, advice) in the language given by the input's
 "language" field (en, ru, or kk). Do NOT translate category names, transaction descriptions, or goal names —
@@ -85,10 +87,16 @@ async function recordUsage(env: Env, userId: number, newUsageTokens: number): Pr
 	await db.update(userSchema).set({ ai_usage_tokens: newUsageTokens }).where(eq(userSchema.id, userId));
 }
 
-export async function generateInsights(env: Env, userId: number, month: string, language: AppLanguage): Promise<InsightsResult> {
+export async function generateInsights(
+	env: Env,
+	userId: number,
+	startDate: string,
+	endDate: string,
+	language: AppLanguage,
+): Promise<InsightsResult> {
 	const { usageTokens } = await reserveQuota(env, userId);
 
-	const input = await buildInsightsInput(env, userId, month, language);
+	const input = await buildInsightsInput(env, userId, startDate, endDate, language);
 
 	const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
 
@@ -107,11 +115,11 @@ export async function generateInsights(env: Env, userId: number, month: string, 
 	const tokensUsed = response.usage.input_tokens + response.usage.output_tokens;
 	await recordUsage(env, userId, usageTokens + tokensUsed);
 
-	const currentMonth = input.monthly_trend[input.monthly_trend.length - 1];
-	const leftoverAmount = (currentMonth?.income_total ?? 0) - (currentMonth?.expense_total ?? 0);
+	const leftoverAmount = input.current_period_summary.income_total - input.current_period_summary.expense_total;
 
 	return {
 		period: input.period,
+		currency: input.currency,
 		summary: response.parsed_output.summary,
 		insights: response.parsed_output.insights,
 		advice: response.parsed_output.advice,

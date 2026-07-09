@@ -5,9 +5,12 @@ import { OpenAPIRoute } from 'chanfana';
 import { IRequest } from 'itty-router';
 import { z } from 'zod';
 
-const QUERY_SCHEMA = z.object({
-	month: z.string().regex(/^\d{4}-\d{2}$/, 'Month must be in YYYY-MM format'),
-});
+const QUERY_SCHEMA = z
+	.object({
+		start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'start must be in YYYY-MM-DD format'),
+		end: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'end must be in YYYY-MM-DD format'),
+	})
+	.refine((data) => data.start <= data.end, { message: 'start date must not be after end date', path: ['start'] });
 
 const MONTHLY_TREND_ENTRY_SCHEMA = z.object({
 	month: z.string(),
@@ -43,6 +46,10 @@ const RESPONSE_SCHEMA = z.object({
 		end: z.string(),
 		label: z.string(),
 	}),
+	current_period_summary: z.object({
+		income_total: z.number(),
+		expense_total: z.number(),
+	}),
 	monthly_trend: z.array(MONTHLY_TREND_ENTRY_SCHEMA),
 	category_trend: z.array(CATEGORY_TREND_ENTRY_SCHEMA),
 	current_period_transactions: z.array(TRANSACTION_SCHEMA),
@@ -51,7 +58,7 @@ const RESPONSE_SCHEMA = z.object({
 
 /**
  * GET /api/insights/private/preview
- * Returns the raw aggregated payload that would be sent to the LLM for a given month,
+ * Returns the raw aggregated payload that would be sent to the LLM for a given date range,
  * without calling the LLM. Lets the aggregation pipeline (FIN-38) be verified independently
  * of the analysis endpoint (FIN-39), which will reuse the same buildInsightsInput() call.
  */
@@ -76,9 +83,9 @@ export class PrivatePreviewInsightsInputAPI extends OpenAPIRoute {
 			}
 
 			const data = await this.getValidatedData<typeof this.schema>();
-			const { month } = data.query;
+			const { start, end } = data.query;
 
-			const payload = await buildInsightsInput(env, request.user.user_id, month, parseRequestLanguage(request));
+			const payload = await buildInsightsInput(env, request.user.user_id, start, end, parseRequestLanguage(request));
 
 			return Response.json(payload);
 		} catch (error) {

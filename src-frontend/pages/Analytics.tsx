@@ -1,20 +1,98 @@
-import { Box, Typography } from '@mui/material';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
+import HourglassEmptyOutlinedIcon from '@mui/icons-material/HourglassEmptyOutlined';
+import { Box, Card, CardContent, CircularProgress, Typography } from '@mui/material';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AnalyticsPeriodHeader } from '../components/analytics/AnalyticsPeriodHeader';
+import { InsightsResults } from '../components/analytics/InsightsResults';
+import { DateRange, dateToInputValue } from '../components/common/DateRangePicker';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
+import { analyzeInsights } from '../redux/slices/insights/asyncReducers';
+import { selectAnalyzeInsightsInfo, selectInsights } from '../redux/slices/insights/insightsSlice';
+import { FetchState } from '../redux/types';
+
+const getDefaultDateRange = (): DateRange => {
+	const now = new Date();
+	const to = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+	const from = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate(), 0, 0, 0);
+	return { from, to };
+};
 
 /**
- * Analytics page - Charts and insights about spending patterns
+ * Analytics page - AI-generated financial insights for a user-selected period
  */
 export const Analytics = () => {
 	const { t } = useTranslation();
+	const dispatch = useAppDispatch();
+
+	const insights = useAppSelector(selectInsights);
+	const analyzeInfo = useAppSelector(selectAnalyzeInsightsInfo);
+
+	const [dateRange, setDateRange] = useState<DateRange>(getDefaultDateRange);
+
+	const handleAnalyze = () => {
+		dispatch(
+			analyzeInsights({
+				start: dateToInputValue(dateRange.from),
+				end: dateToInputValue(dateRange.to),
+			}),
+		);
+	};
+
+	const isLoading = analyzeInfo.status === FetchState.LOADING;
+	const isQuotaExceeded = analyzeInfo.status === FetchState.ERROR && analyzeInfo.error?.name === 'QuotaExceededException';
+	const isGenericError = analyzeInfo.status === FetchState.ERROR && !isQuotaExceeded;
 
 	return (
-		<Box>
-			<Typography variant="h4" gutterBottom>
-				{t('analytics.title')}
-			</Typography>
-			<Typography variant="body1" color="text.secondary">
-				Analytics content coming soon...
-			</Typography>
+		<Box sx={{ pb: 2 }}>
+			<AnalyticsPeriodHeader
+				dateRange={dateRange}
+				onDateRangeChange={setDateRange}
+				onAnalyze={handleAnalyze}
+				analyzing={isLoading}
+			/>
+
+			{isLoading && (
+				<Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
+					<CircularProgress />
+				</Box>
+			)}
+
+			{!isLoading && isQuotaExceeded && (
+				<Card elevation={2}>
+					<CardContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', py: 4, gap: 1 }}>
+						<HourglassEmptyOutlinedIcon sx={{ fontSize: 40, color: 'text.secondary' }} />
+						<Typography variant="subtitle1">{t('analytics.quotaExceededTitle')}</Typography>
+						<Typography variant="body2" color="text.secondary">
+							{analyzeInfo.error?.message}
+						</Typography>
+					</CardContent>
+				</Card>
+			)}
+
+			{!isLoading && isGenericError && (
+				<Card elevation={2}>
+					<CardContent sx={{ textAlign: 'center', py: 4 }}>
+						<Typography variant="body2" color="error">
+							{t('analytics.genericErrorMessage')}
+						</Typography>
+					</CardContent>
+				</Card>
+			)}
+
+			{!isLoading && !isQuotaExceeded && !isGenericError && insights && <InsightsResults result={insights} />}
+
+			{!isLoading && !isQuotaExceeded && !isGenericError && !insights && (
+				<Card elevation={2}>
+					<CardContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', py: 6, gap: 1 }}>
+						<AutoAwesomeOutlinedIcon sx={{ fontSize: 40, color: 'text.secondary' }} />
+						<Typography variant="subtitle1">{t('analytics.emptyStateTitle')}</Typography>
+						<Typography variant="body2" color="text.secondary">
+							{t('analytics.emptyStateDescription')}
+						</Typography>
+					</CardContent>
+				</Card>
+			)}
 		</Box>
 	);
 };

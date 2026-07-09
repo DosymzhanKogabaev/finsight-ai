@@ -33,6 +33,13 @@ export type InsightsInputPayload = {
 		end: string; // YYYY-MM-DD
 		label: string; // e.g. "June 2026"
 	};
+	// Exact totals for the requested period (which may be a partial month or
+	// span multiple months) - distinct from monthly_trend, whose entries are
+	// always full calendar months and so can diverge from the exact period asked about.
+	current_period_summary: {
+		income_total: number;
+		expense_total: number;
+	};
 	monthly_trend: MonthlyTrendEntry[];
 	category_trend: CategoryTrendEntry[];
 	current_period_transactions: InsightsTransaction[];
@@ -56,6 +63,7 @@ export type InsightsResult = {
 		end: string;
 		label: string;
 	};
+	currency: string;
 	summary: string;
 	insights: Insight[];
 	advice: string;
@@ -63,5 +71,6 @@ export type InsightsResult = {
 };
 
 export type AnalyzeInsightsRequest = {
-	month: string; // YYYY-MM
+	start: string; // YYYY-MM-DD
+	end: string; // YYYY-MM-DD
 };

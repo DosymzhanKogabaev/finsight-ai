@@ -73,7 +73,7 @@ const formatDateRange = (range: DateRange): string => {
 	return `${formatter.format(range.from)} - ${formatter.format(range.to)}`;
 };
 
-const dateToInputValue = (date: Date): string => {
+export const dateToInputValue = (date: Date): string => {
 	const year = date.getFullYear();
 	const month = String(date.getMonth() + 1).padStart(2, '0');
 	const day = String(date.getDate()).padStart(2, '0');
