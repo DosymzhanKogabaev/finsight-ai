@@ -2,6 +2,7 @@ interface Env {
 	// Secrets
 	TURNSTILE_SECRET_KEY: string;
 	JWT_SECRET_TOKEN: string;
+	ANTHROPIC_API_KEY: string;
 
 	// Variables
 	ACCESS_TOKEN_EXPIRES_IN: number;

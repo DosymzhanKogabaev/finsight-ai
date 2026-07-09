@@ -3,6 +3,7 @@
 	"name": "finsight-ai",
 	"main": "src-backend/index.ts",
 	"compatibility_date": "2025-07-11",
+	"compatibility_flags": ["nodejs_compat"],
 	"assets": {
 		"binding": "ASSETS",
 		"directory": "./dist",
