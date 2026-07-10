@@ -74,3 +74,10 @@ export type AnalyzeInsightsRequest = {
 	start: string; // YYYY-MM-DD
 	end: string; // YYYY-MM-DD
 };
+
+// A persisted, previously-generated analysis. Same shape as InsightsResult so
+// the same display component works for a fresh result or a historical one.
+export type InsightAnalysisResponse = InsightsResult & {
+	id: number;
+	created_at: number;
+};

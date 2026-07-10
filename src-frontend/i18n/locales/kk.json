@@ -182,6 +182,8 @@
 		"adviceLabel": "Кеңес",
 		"leftoverAmountLabel": "Кезең бойынша қалдық",
 		"quotaExceededTitle": "AI талдау лимиті таусылды",
-		"genericErrorMessage": "Бірдеңе дұрыс болмады. Қайта көріңіз."
+		"genericErrorMessage": "Бірдеңе дұрыс болмады. Қайта көріңіз.",
+		"historyTitle": "Өткен талдаулар",
+		"noHistory": "Әзірге өткен талдаулар жоқ."
 	}
 }

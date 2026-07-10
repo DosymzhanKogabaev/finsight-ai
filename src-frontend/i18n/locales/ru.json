@@ -182,6 +182,8 @@
 		"adviceLabel": "Совет",
 		"leftoverAmountLabel": "Остаток за период",
 		"quotaExceededTitle": "Достигнут лимит AI-инсайтов",
-		"genericErrorMessage": "Что-то пошло не так. Попробуйте ещё раз."
+		"genericErrorMessage": "Что-то пошло не так. Попробуйте ещё раз.",
+		"historyTitle": "Прошлые анализы",
+		"noHistory": "Пока нет прошлых анализов."
 	}
 }

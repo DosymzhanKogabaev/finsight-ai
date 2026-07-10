@@ -1,14 +1,17 @@
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import HourglassEmptyOutlinedIcon from '@mui/icons-material/HourglassEmptyOutlined';
 import { Box, Card, CardContent, CircularProgress, Typography } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { InsightAnalysisResponse } from '@/shared';
 import { AnalyticsPeriodHeader } from '../components/analytics/AnalyticsPeriodHeader';
+import { InsightAnalysisDialog } from '../components/analytics/InsightAnalysisDialog';
+import { InsightsHistory } from '../components/analytics/InsightsHistory';
 import { InsightsResults } from '../components/analytics/InsightsResults';
 import { DateRange, dateToInputValue } from '../components/common/DateRangePicker';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
-import { analyzeInsights } from '../redux/slices/insights/asyncReducers';
-import { selectAnalyzeInsightsInfo, selectInsights } from '../redux/slices/insights/insightsSlice';
+import { analyzeInsights, getInsightAnalyses } from '../redux/slices/insights/asyncReducers';
+import { selectAnalyzeInsightsInfo, selectInsights, selectInsightsHistory } from '../redux/slices/insights/insightsSlice';
 import { FetchState } from '../redux/types';
 
 const getDefaultDateRange = (): DateRange => {
@@ -27,8 +30,14 @@ export const Analytics = () => {
 
 	const insights = useAppSelector(selectInsights);
 	const analyzeInfo = useAppSelector(selectAnalyzeInsightsInfo);
+	const history = useAppSelector(selectInsightsHistory);
 
 	const [dateRange, setDateRange] = useState<DateRange>(getDefaultDateRange);
+	const [selectedHistoryEntry, setSelectedHistoryEntry] = useState<InsightAnalysisResponse | null>(null);
+
+	useEffect(() => {
+		dispatch(getInsightAnalyses(undefined));
+	}, [dispatch]);
 
 	const handleAnalyze = () => {
 		dispatch(
@@ -36,7 +45,15 @@ export const Analytics = () => {
 				start: dateToInputValue(dateRange.from),
 				end: dateToInputValue(dateRange.to),
 			}),
-		);
+		)
+			.unwrap()
+			.then(() => {
+				// Refresh history so the just-created analysis shows up immediately.
+				dispatch(getInsightAnalyses(undefined));
+			})
+			.catch(() => {
+				// Failure is already reflected via analyzeInsightsInfo in redux state.
+			});
 	};
 
 	const isLoading = analyzeInfo.status === FetchState.LOADING;
@@ -93,6 +110,10 @@ export const Analytics = () => {
 					</CardContent>
 				</Card>
 			)}
+
+			<InsightsHistory history={history} onSelect={setSelectedHistoryEntry} />
+
+			<InsightAnalysisDialog analysis={selectedHistoryEntry} onClose={() => setSelectedHistoryEntry(null)} />
 		</Box>
 	);
 };

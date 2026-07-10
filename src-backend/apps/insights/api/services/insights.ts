@@ -1,5 +1,6 @@
 import { InsightsResult } from '@/shared';
 import { buildInsightsInput } from '@/src-backend/apps/insights/api/services/aggregation';
+import { saveInsightAnalysis } from '@/src-backend/apps/insights/api/services/history';
 import { InsightsGenerationException, QuotaExceededException } from '@/src-backend/apps/insights/exceptions/insights';
 import { AppLanguage } from '@/src-backend/apps/common';
 import { initDbConnect } from '@/src-backend/db';
@@ -117,7 +118,7 @@ export async function generateInsights(
 
 	const leftoverAmount = input.current_period_summary.income_total - input.current_period_summary.expense_total;
 
-	return {
+	const result: InsightsResult = {
 		period: input.period,
 		currency: input.currency,
 		summary: response.parsed_output.summary,
@@ -125,4 +126,8 @@ export async function generateInsights(
 		advice: response.parsed_output.advice,
 		leftover_amount: leftoverAmount,
 	};
+
+	await saveInsightAnalysis(env, userId, result);
+
+	return result;
 }

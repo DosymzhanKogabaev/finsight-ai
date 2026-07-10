@@ -182,6 +182,8 @@
 		"adviceLabel": "Advice",
 		"leftoverAmountLabel": "Leftover this period",
 		"quotaExceededTitle": "AI insights limit reached",
-		"genericErrorMessage": "Something went wrong. Please try again."
+		"genericErrorMessage": "Something went wrong. Please try again.",
+		"historyTitle": "Past analyses",
+		"noHistory": "No past analyses yet."
 	}
 }
