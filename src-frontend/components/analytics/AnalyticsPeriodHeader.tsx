@@ -62,7 +62,10 @@ export const AnalyticsPeriodHeader = ({ dateRange, onDateRangeChange, onAnalyze,
 										borderRadius: 4,
 										...(hasGlow
 											? {
-													backgroundImage: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+													// Primary and secondary sit close in hue (blue vs. indigo), so a
+													// gradient between them reads as nearly flat — use a clearly
+													// purple accent stop here instead for a visible two-tone bar.
+													backgroundImage: `linear-gradient(135deg, ${theme.palette.primary.main}, #8B5CF6)`,
 												}
 											: { bgcolor: 'primary.main' }),
 									},
