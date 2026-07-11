@@ -8,3 +8,8 @@ export type UploadAvatarResponse = {
 	success: boolean;
 	avatar_url: string;
 };
+
+export type UpdateProfileRequest = {
+	full_name?: string;
+	email?: string;
+};

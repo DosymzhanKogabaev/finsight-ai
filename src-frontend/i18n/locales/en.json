@@ -45,13 +45,9 @@
 	},
 	"profile": {
 		"title": "Profile",
-		"avatar": "Avatar",
-		"uploadAvatar": "Upload Avatar",
-		"deleteAvatar": "Delete Avatar",
-		"updateProfile": "Update Profile",
-		"changePassword": "Change Password",
-		"currentPassword": "Current Password",
-		"newPassword": "New Password"
+		"editProfile": "Edit Profile",
+		"changePhoto": "Change Photo",
+		"saveChanges": "Save Changes"
 	},
 	"language": {
 		"title": "Language",

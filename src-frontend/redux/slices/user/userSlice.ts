@@ -3,7 +3,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../../store';
 import { FetchState } from '../../types';
 import { createAsyncReducers } from '../../utils/createAsyncReducers';
-import { getMe, loginUser, refreshAccessToken, registerUser } from './asyncReducers';
+import { getMe, loginUser, refreshAccessToken, registerUser, updateProfile, uploadAvatar } from './asyncReducers';
 import { getUserStateFromLocalStorage } from './storage';
 import { UserState } from './types';
 
@@ -28,9 +28,20 @@ const DEFAULT_STATE: UserState = {
 		status: FetchState.IDLE,
 		error: null,
 	},
+	updateProfileInfo: {
+		status: FetchState.IDLE,
+		error: null,
+	},
+	uploadAvatarInfo: {
+		status: FetchState.IDLE,
+		error: null,
+	},
 };
 
-const initialState: UserState = getUserStateFromLocalStorage() || DEFAULT_STATE;
+// Merge (not replace) with defaults — a localStorage blob persisted before a
+// new field was added to UserState won't have that key, and reading e.g.
+// `state.updateProfileInfo.status` on `undefined` throws.
+const initialState: UserState = { ...DEFAULT_STATE, ...(getUserStateFromLocalStorage() || {}) };
 
 export const userSlice = createSlice({
 	name: 'user',
@@ -61,6 +72,8 @@ export const userSlice = createSlice({
 			state.registerInfo = { status: FetchState.IDLE, error: null };
 			state.refreshAccessTokenInfo = { status: FetchState.IDLE, error: null };
 			state.getMeInfo = { status: FetchState.IDLE, error: null };
+			state.updateProfileInfo = { status: FetchState.IDLE, error: null };
+			state.uploadAvatarInfo = { status: FetchState.IDLE, error: null };
 		},
 	},
 	extraReducers: (builder) => {
@@ -101,6 +114,22 @@ export const userSlice = createSlice({
 				state.currentUser = action.payload;
 			},
 		});
+		createAsyncReducers<UserState, UserMeResponse>({
+			builder,
+			asyncThunk: updateProfile,
+			infoKey: 'updateProfileInfo',
+			onFulfilled: (state, action) => {
+				state.currentUser = action.payload;
+			},
+		});
+		createAsyncReducers<UserState, UserMeResponse>({
+			builder,
+			asyncThunk: uploadAvatar,
+			infoKey: 'uploadAvatarInfo',
+			onFulfilled: (state, action) => {
+				state.currentUser = action.payload;
+			},
+		});
 	},
 });
 
@@ -112,5 +141,7 @@ export const selectAccessToken = (state: RootState) => state.user.accessToken;
 export const selectRefreshToken = (state: RootState) => state.user.refreshToken;
 export const selectIsAuthenticated = (state: RootState) => state.user.isAuthenticated;
 export const selectGetMeInfo = (state: RootState) => state.user.getMeInfo;
+export const selectUpdateProfileInfo = (state: RootState) => state.user.updateProfileInfo;
+export const selectUploadAvatarInfo = (state: RootState) => state.user.uploadAvatarInfo;
 
 export default userSlice.reducer;

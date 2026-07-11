@@ -10,4 +10,6 @@ export interface UserState {
 	registerInfo: FetchInfo;
 	refreshAccessTokenInfo: FetchInfo;
 	getMeInfo: FetchInfo;
+	updateProfileInfo: FetchInfo;
+	uploadAvatarInfo: FetchInfo;
 }

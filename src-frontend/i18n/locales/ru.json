@@ -45,13 +45,9 @@
 	},
 	"profile": {
 		"title": "Профиль",
-		"avatar": "Аватар",
-		"uploadAvatar": "Загрузить аватар",
-		"deleteAvatar": "Удалить аватар",
-		"updateProfile": "Обновить профиль",
-		"changePassword": "Изменить пароль",
-		"currentPassword": "Текущий пароль",
-		"newPassword": "Новый пароль"
+		"editProfile": "Редактировать профиль",
+		"changePhoto": "Изменить фото",
+		"saveChanges": "Сохранить изменения"
 	},
 	"language": {
 		"title": "Язык",

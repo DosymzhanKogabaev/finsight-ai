@@ -3,6 +3,7 @@ import { RegisterAppRoutes } from '../types';
 import {
 	PrivateDeleteAvatarAPI,
 	PrivateMeAPI,
+	PrivateUpdateProfileAPI,
 	PrivateUploadAvatarAPI,
 	PublicLoginAPI,
 	PublicRefreshAPI,
@@ -18,6 +19,7 @@ export const registerAuthRoutes: RegisterAppRoutes = (router: RouterOpenApiType,
 	// Private routes (require authentication)
 	// Note: authMiddleware is applied automatically for /private/* routes in the middleware
 	router.get(`${urlPrefix}/auth/private/me`, PrivateMeAPI);
+	router.patch(`${urlPrefix}/auth/private/me`, PrivateUpdateProfileAPI);
 	router.post(`${urlPrefix}/auth/private/upload-avatar`, PrivateUploadAvatarAPI);
 	router.delete(`${urlPrefix}/auth/private/delete-avatar`, PrivateDeleteAvatarAPI);
 };

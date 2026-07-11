@@ -45,13 +45,9 @@
 	},
 	"profile": {
 		"title": "Профиль",
-		"avatar": "Аватар",
-		"uploadAvatar": "Аватарды жүктеу",
-		"deleteAvatar": "Аватарды жою",
-		"updateProfile": "Профильді жаңарту",
-		"changePassword": "Құпия сөзді өзгерту",
-		"currentPassword": "Ағымдағы құпия сөз",
-		"newPassword": "Жаңа құпия сөз"
+		"editProfile": "Профильді өңдеу",
+		"changePhoto": "Фотоны өзгерту",
+		"saveChanges": "Өзгерістерді сақтау"
 	},
 	"language": {
 		"title": "Тіл",
