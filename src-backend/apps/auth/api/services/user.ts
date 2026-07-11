@@ -38,15 +38,12 @@ export async function createUser(env: Env, user: RegisterUserRequest): Promise<U
 	return newUser;
 }
 
-export async function updateUserProfile(
-	env: Env,
-	userId: number,
-	updates: { full_name?: string; email?: string }
-): Promise<User> {
+// Email is deliberately not updatable here — that needs a verification code
+// sent to the new address, which needs the email service (FIN-66) first.
+export async function updateUserProfile(env: Env, userId: number, updates: { full_name?: string }): Promise<User> {
 	const db = initDbConnect(env);
-	const setValues: Partial<Pick<User, 'full_name' | 'email'>> = {};
+	const setValues: Partial<Pick<User, 'full_name'>> = {};
 	if (updates.full_name !== undefined) setValues.full_name = updates.full_name;
-	if (updates.email !== undefined) setValues.email = updates.email;
 
 	const [updatedUser] = await db.update(userSchema).set(setValues).where(eq(userSchema.id, userId)).returning();
 	return updatedUser;

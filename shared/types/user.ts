@@ -9,7 +9,8 @@ export type UploadAvatarResponse = {
 	avatar_url: string;
 };
 
+// Email changes are deliberately excluded — that needs a verification code
+// sent to the new address, which needs the email service (FIN-66) first.
 export type UpdateProfileRequest = {
 	full_name?: string;
-	email?: string;
 };

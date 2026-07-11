@@ -1,6 +1,5 @@
 import { UpdateProfileRequest, UserMeResponse } from '@/shared';
-import { getUserByEmail, updateUserProfile } from '@/src-backend/apps/auth/api/services/user';
-import { UserAlreadyExistsException } from '@/src-backend/apps/auth/exceptions/user';
+import { updateUserProfile } from '@/src-backend/apps/auth/api/services/user';
 import { handleError, UnauthorizedException } from '@/src-backend/apps/common';
 import { OpenAPIRoute } from 'chanfana';
 import { IRequest } from 'itty-router';
@@ -8,7 +7,6 @@ import { z } from 'zod';
 
 const REQUEST_BODY_SCHEMA = z.object({
 	full_name: z.string().min(1).optional(),
-	email: z.string().email().optional(),
 }) satisfies z.ZodType<UpdateProfileRequest>;
 
 const RESPONSE_SCHEMA = z.object({
@@ -28,9 +26,10 @@ const RESPONSE_SCHEMA = z.object({
 
 /**
  * PATCH /api/auth/private/me
- * Update the current authenticated user's full name and/or email.
- * Password changes are out of scope here — that flow depends on an email
- * verification code, which doesn't exist yet (see FIN-55).
+ * Update the current authenticated user's full name.
+ * Email and password changes are both out of scope here — both would need
+ * a verification code sent to the (new) email, which needs the email
+ * service (FIN-66) first, and the password flow additionally needs FIN-55.
  */
 export class PrivateUpdateProfileAPI extends OpenAPIRoute {
 	schema = {
@@ -52,16 +51,9 @@ export class PrivateUpdateProfileAPI extends OpenAPIRoute {
 			}
 
 			const data = await this.getValidatedData<typeof this.schema>();
-			const { full_name, email } = data.body;
+			const { full_name } = data.body;
 
-			if (email) {
-				const existingUser = await getUserByEmail(env, email);
-				if (existingUser && existingUser.id !== userId) {
-					throw new UserAlreadyExistsException('An account with this email already exists');
-				}
-			}
-
-			const updatedUser = await updateUserProfile(env, userId, { full_name, email });
+			const updatedUser = await updateUserProfile(env, userId, { full_name });
 
 			const response = {
 				id: updatedUser.id,

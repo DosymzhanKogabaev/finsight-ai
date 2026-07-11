@@ -21,7 +21,7 @@ interface ProfileInfoRowProps {
 	iconColor: string;
 	label: string;
 	value: string;
-	onClick: () => void;
+	onClick?: () => void;
 }
 
 const ProfileInfoRow = ({ icon, iconColor, label, value, onClick }: ProfileInfoRowProps) => {
@@ -35,8 +35,8 @@ const ProfileInfoRow = ({ icon, iconColor, label, value, onClick }: ProfileInfoR
 					display: 'flex',
 					alignItems: 'center',
 					gap: 1.5,
-					cursor: 'pointer',
-					'&:hover': { bgcolor: 'action.hover' },
+					cursor: onClick ? 'pointer' : 'default',
+					'&:hover': onClick ? { bgcolor: 'action.hover' } : undefined,
 					'&:last-child': { pb: 2 },
 				}}
 			>
@@ -63,7 +63,7 @@ const ProfileInfoRow = ({ icon, iconColor, label, value, onClick }: ProfileInfoR
 						{value}
 					</Typography>
 				</Box>
-				<ChevronRightIcon sx={{ color: 'text.secondary' }} />
+				{onClick && <ChevronRightIcon sx={{ color: 'text.secondary' }} />}
 			</CardContent>
 		</Card>
 	);
@@ -179,7 +179,6 @@ export const Profile = () => {
 					iconColor={theme.palette.success.main}
 					label={t('auth.email')}
 					value={currentUser.email}
-					onClick={() => setEditOpen(true)}
 				/>
 			</Box>
 

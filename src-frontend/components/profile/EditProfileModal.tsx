@@ -22,7 +22,7 @@ import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { updateProfile, uploadAvatar } from '../../redux/slices/user/asyncReducers';
 import { selectCurrentUser, selectUpdateProfileInfo, selectUploadAvatarInfo } from '../../redux/slices/user/userSlice';
 import { FetchState } from '../../redux/types';
-import { getAvatarUrl, getErrorMessage, getInitials, validateEmail, validateFullName } from '../../utils';
+import { getAvatarUrl, getErrorMessage, getInitials, validateFullName } from '../../utils';
 import { ApertureDialogHeader } from '../common/ApertureDialogHeader';
 import { ApertureFieldLabel } from '../common/ApertureFieldLabel';
 
@@ -46,17 +46,13 @@ export const EditProfileModal = ({ open, onClose }: EditProfileModalProps) => {
 	const isUploadingAvatar = avatarInfo.status === FetchState.LOADING;
 
 	const [fullName, setFullName] = useState('');
-	const [email, setEmail] = useState('');
 	const [fullNameError, setFullNameError] = useState<string | null>(null);
-	const [emailError, setEmailError] = useState<string | null>(null);
 	const [saveError, setSaveError] = useState<string | null>(null);
 
 	useEffect(() => {
 		if (open && currentUser) {
 			setFullName(currentUser.full_name);
-			setEmail(currentUser.email);
 			setFullNameError(null);
-			setEmailError(null);
 			setSaveError(null);
 		}
 	}, [open, currentUser]);
@@ -75,14 +71,12 @@ export const EditProfileModal = ({ open, onClose }: EditProfileModalProps) => {
 
 	const handleSave = async () => {
 		const nameValidation = validateFullName(fullName, t);
-		const emailValidation = validateEmail(email, t);
 		setFullNameError(nameValidation);
-		setEmailError(emailValidation);
-		if (nameValidation || emailValidation) return;
+		if (nameValidation) return;
 
 		setSaveError(null);
 		try {
-			await dispatch(updateProfile({ full_name: fullName.trim(), email: email.trim() })).unwrap();
+			await dispatch(updateProfile({ full_name: fullName.trim() })).unwrap();
 			onClose();
 		} catch (err) {
 			setSaveError(getErrorMessage(err));
@@ -176,17 +170,6 @@ export const EditProfileModal = ({ open, onClose }: EditProfileModalProps) => {
 					onChange={(e) => setFullName(e.target.value)}
 					error={!!fullNameError}
 					helperText={fullNameError}
-					sx={{ mb: 3 }}
-				/>
-
-				{isAperture && <ApertureFieldLabel>{t('auth.email')}</ApertureFieldLabel>}
-				<TextField
-					fullWidth
-					{...(isAperture ? { hiddenLabel: true } : { label: t('auth.email') })}
-					value={email}
-					onChange={(e) => setEmail(e.target.value)}
-					error={!!emailError}
-					helperText={emailError}
 					sx={{ mb: isAperture ? 0 : 3 }}
 				/>
 			</DialogContent>
