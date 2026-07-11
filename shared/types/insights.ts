@@ -1,3 +1,12 @@
+// Proposed starting quotas from the business plan (Confluence: FinSight AI — Business Plan, §3/§8).
+// Not yet tied to real billing — subscription_plan is flipped manually for anyone testing Pro.
+// Shared between frontend (usage display) and backend (quota enforcement) so they can't drift.
+export const FREE_QUOTA_TOKENS = 15000;
+export const PRO_QUOTA_TOKENS = 300000;
+
+export const resolveQuotaTokens = (subscriptionPlan: string): number =>
+	subscriptionPlan === 'pro' ? PRO_QUOTA_TOKENS : FREE_QUOTA_TOKENS;
+
 export type MonthlyTrendEntry = {
 	month: string; // YYYY-MM
 	income_total: number;

@@ -184,6 +184,7 @@
 		"quotaExceededTitle": "AI insights limit reached",
 		"genericErrorMessage": "Something went wrong. Please try again.",
 		"historyTitle": "Past analyses",
-		"noHistory": "No past analyses yet."
+		"noHistory": "No past analyses yet.",
+		"tokensUsed": "{{used}} / {{quota}} tokens used this month"
 	}
 }

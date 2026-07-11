@@ -1,4 +1,4 @@
-import { InsightsResult } from '@/shared';
+import { InsightsResult, resolveQuotaTokens } from '@/shared';
 import { buildInsightsInput } from '@/src-backend/apps/insights/api/services/aggregation';
 import { saveInsightAnalysis } from '@/src-backend/apps/insights/api/services/history';
 import { InsightsGenerationException, QuotaExceededException } from '@/src-backend/apps/insights/exceptions/insights';
@@ -13,10 +13,6 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 // incompatible with it, even though both ship inside the same zod 3.25+ package.
 import * as z from 'zod/v4';
 
-// Proposed starting quotas from the business plan (Confluence: FinSight AI — Business Plan, §3/§8).
-// Not yet tied to real billing — subscription_plan is flipped manually for anyone testing Pro.
-const FREE_QUOTA_TOKENS = 15000;
-const PRO_QUOTA_TOKENS = 300000;
 const BILLING_PERIOD_SECONDS = 30 * 24 * 60 * 60;
 
 const INSIGHT_TYPE_SCHEMA = z.enum(['spending_change', 'saving_opportunity', 'goal_progress', 'warning', 'positive']);
@@ -49,10 +45,6 @@ Write all human-readable output text (summary, insights[].message, advice) in th
 "language" field (en, ru, or kk). Do NOT translate category names, transaction descriptions, or goal names —
 reproduce them exactly as given, even if they are in a different language than the target output language.`;
 
-function resolveQuota(subscriptionPlan: string): number {
-	return subscriptionPlan === 'pro' ? PRO_QUOTA_TOKENS : FREE_QUOTA_TOKENS;
-}
-
 /**
  * Checks the user's current usage against their tier quota, lazily resetting the
  * counter if the billing period has rolled over. Throws if the quota is already spent.
@@ -61,7 +53,7 @@ async function reserveQuota(env: Env, userId: number): Promise<{ usageTokens: nu
 	const db = initDbConnect(env);
 	const [user] = await db.select().from(userSchema).where(eq(userSchema.id, userId)).limit(1);
 
-	const quota = resolveQuota(user.subscription_plan);
+	const quota = resolveQuotaTokens(user.subscription_plan);
 	const now = Math.floor(Date.now() / 1000);
 
 	let usageTokens = user.ai_usage_tokens;
