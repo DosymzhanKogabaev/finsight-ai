@@ -1,8 +1,13 @@
 // Proposed starting quotas from the business plan (Confluence: FinSight AI — Business Plan, §3/§8).
 // Not yet tied to real billing — subscription_plan is flipped manually for anyone testing Pro.
 // Shared between frontend (usage display) and backend (quota enforcement) so they can't drift.
+//
+// FREE_QUOTA_TOKENS is a one-time, lifetime allowance — it lets a new user trial AI insights,
+// but never renews, so it doesn't undercut the incentive to upgrade. PRO_QUOTA_TOKENS renews
+// every PRO_BILLING_PERIOD_SECONDS.
 export const FREE_QUOTA_TOKENS = 15000;
 export const PRO_QUOTA_TOKENS = 300000;
+export const PRO_BILLING_PERIOD_SECONDS = 30 * 24 * 60 * 60;
 
 export const resolveQuotaTokens = (subscriptionPlan: string): number =>
 	subscriptionPlan === 'pro' ? PRO_QUOTA_TOKENS : FREE_QUOTA_TOKENS;

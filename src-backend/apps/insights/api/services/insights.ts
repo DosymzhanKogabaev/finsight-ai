@@ -1,4 +1,5 @@
 import { InsightsResult, resolveQuotaTokens } from '@/shared';
+import { getUserById } from '@/src-backend/apps/auth/api/services/user';
 import { buildInsightsInput } from '@/src-backend/apps/insights/api/services/aggregation';
 import { saveInsightAnalysis } from '@/src-backend/apps/insights/api/services/history';
 import { InsightsGenerationException, QuotaExceededException } from '@/src-backend/apps/insights/exceptions/insights';
@@ -12,8 +13,6 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 // a schema built from the classic top-level `zod` import (v3 API) is structurally
 // incompatible with it, even though both ship inside the same zod 3.25+ package.
 import * as z from 'zod/v4';
-
-const BILLING_PERIOD_SECONDS = 30 * 24 * 60 * 60;
 
 const INSIGHT_TYPE_SCHEMA = z.enum(['spending_change', 'saving_opportunity', 'goal_progress', 'warning', 'positive']);
 
@@ -46,25 +45,15 @@ Write all human-readable output text (summary, insights[].message, advice) in th
 reproduce them exactly as given, even if they are in a different language than the target output language.`;
 
 /**
- * Checks the user's current usage against their tier quota, lazily resetting the
- * counter if the billing period has rolled over. Throws if the quota is already spent.
+ * Checks the user's current usage against their tier quota. Throws if the quota is
+ * already spent — Pro's counter is lazily reset on a rolling monthly cycle (handled by
+ * getUserById, not here, so the reset isn't gated behind hitting this endpoint), while
+ * Free's is a one-time lifetime allowance that never resets.
  */
 async function reserveQuota(env: Env, userId: number): Promise<{ usageTokens: number; quota: number }> {
-	const db = initDbConnect(env);
-	const [user] = await db.select().from(userSchema).where(eq(userSchema.id, userId)).limit(1);
-
+	const user = await getUserById(env, userId);
 	const quota = resolveQuotaTokens(user.subscription_plan);
-	const now = Math.floor(Date.now() / 1000);
-
-	let usageTokens = user.ai_usage_tokens;
-
-	if (user.subscription_renew_at === null || now >= user.subscription_renew_at) {
-		usageTokens = 0;
-		await db
-			.update(userSchema)
-			.set({ ai_usage_tokens: 0, subscription_renew_at: now + BILLING_PERIOD_SECONDS })
-			.where(eq(userSchema.id, userId));
-	}
+	const usageTokens = user.ai_usage_tokens;
 
 	if (usageTokens >= quota) {
 		throw new QuotaExceededException(

@@ -188,6 +188,7 @@
 		"aiCreditsLabel": "AI-инсайты",
 		"tokensUsed": "{{used}} / {{quota}} использовано",
 		"resetsOn": "Обновится {{date}}",
+		"oneTimeQuota": "Единоразовый лимит",
 		"upgradeButton": "Перейти на Pro",
 		"upgradeComingSoon": "Скоро будет доступно"
 	}

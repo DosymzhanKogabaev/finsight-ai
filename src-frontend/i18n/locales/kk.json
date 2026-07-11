@@ -188,6 +188,7 @@
 		"aiCreditsLabel": "AI-инсайттар",
 		"tokensUsed": "{{used}} / {{quota}} пайдаланылды",
 		"resetsOn": "{{date}} жаңарады",
+		"oneTimeQuota": "Бір реттік лимит",
 		"upgradeButton": "Pro-ға көшу",
 		"upgradeComingSoon": "Жақында қолжетімді болады"
 	}

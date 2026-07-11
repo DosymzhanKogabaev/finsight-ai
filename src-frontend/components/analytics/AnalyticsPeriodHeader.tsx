@@ -21,14 +21,16 @@ export const AnalyticsPeriodHeader = ({ dateRange, onDateRangeChange, onAnalyze,
 	const theme = useTheme();
 	const currentUser = useAppSelector(selectCurrentUser);
 
-	// Quota resets lazily server-side (on the next analyze call after the
-	// billing period rolls over), so `ai_usage_tokens` can be stale here if the
-	// renewal date has already passed — treat it as 0 in that case rather than
-	// showing a leftover count from the previous period.
+	// Free is a one-time lifetime allowance with no renewal, so its usage is shown as-is.
+	// Pro renews on a rolling monthly cycle (reset server-side by getUserById, not gated
+	// behind an analyze call) — `ai_usage_tokens` can still be stale here in the rare case
+	// the client hasn't refetched `/me` since the renewal moment, so treat it as 0 locally
+	// once the known renewal date has passed rather than showing a leftover count.
+	const isPro = currentUser?.subscription_plan === 'pro';
 	const quota = currentUser ? resolveQuotaTokens(currentUser.subscription_plan) : null;
 	const now = Math.floor(Date.now() / 1000);
-	const periodRolledOver = currentUser?.subscription_renew_at == null || now >= currentUser.subscription_renew_at;
-	const usedTokens = currentUser && !periodRolledOver ? currentUser.ai_usage_tokens : 0;
+	const periodRolledOver = isPro && (currentUser?.subscription_renew_at == null || now >= currentUser.subscription_renew_at);
+	const usedTokens = currentUser ? (periodRolledOver ? 0 : currentUser.ai_usage_tokens) : 0;
 	const usedPercent = quota ? Math.min(100, (usedTokens / quota) * 100) : 0;
 	const hasGlow = Boolean(theme.custom?.gradientGlow);
 
@@ -69,12 +71,14 @@ export const AnalyticsPeriodHeader = ({ dateRange, onDateRangeChange, onAnalyze,
 								}}
 							/>
 							<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 0.75 }}>
-								{!periodRolledOver && currentUser.subscription_renew_at != null && (
-									<Typography variant="caption" color="text.secondary">
-										{t('analytics.resetsOn', { date: formatResetDate(currentUser.subscription_renew_at) })}
-									</Typography>
-								)}
-								{currentUser.subscription_plan !== 'pro' && (
+								<Typography variant="caption" color="text.secondary">
+									{isPro && !periodRolledOver && currentUser.subscription_renew_at != null
+										? t('analytics.resetsOn', { date: formatResetDate(currentUser.subscription_renew_at) })
+										: !isPro
+											? t('analytics.oneTimeQuota')
+											: null}
+								</Typography>
+								{!isPro && (
 									// Stub entry point for FIN-65 (Upgrade to Pro page) — not wired to a
 									// destination yet, just signals the CTA will exist once that's built.
 									<Tooltip title={t('analytics.upgradeComingSoon')}>

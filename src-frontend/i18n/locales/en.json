@@ -188,6 +188,7 @@
 		"aiCreditsLabel": "AI Insights",
 		"tokensUsed": "{{used}} / {{quota}} used",
 		"resetsOn": "Resets {{date}}",
+		"oneTimeQuota": "One-time quota",
 		"upgradeButton": "Upgrade to Pro",
 		"upgradeComingSoon": "Coming soon"
 	}
