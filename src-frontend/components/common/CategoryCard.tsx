@@ -11,6 +11,7 @@ import {
 	Typography,
 	useTheme,
 } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import { getCategoryIconComponent } from '../../utils';
 
 interface CategoryCardProps {
@@ -32,6 +33,7 @@ interface CategoryCardProps {
 export const CategoryCard = ({ category, listItemProps, onClick, isSystem = false }: CategoryCardProps) => {
 	const theme = useTheme();
 	const IconComponent = getCategoryIconComponent(category.icon || null, category.type);
+	const avatarColor = category.color || theme.palette.primary.main;
 
 	return (
 		<Card elevation={2} sx={{ mb: 1, opacity: isSystem ? 0.75 : 1 }}>
@@ -49,12 +51,12 @@ export const CategoryCard = ({ category, listItemProps, onClick, isSystem = fals
 				<ListItemAvatar>
 					<Avatar
 						sx={{
-							bgcolor: category.color || theme.palette.primary.main,
+							bgcolor: theme.custom?.tintedAvatars ? alpha(avatarColor, 0.15) : avatarColor,
 							width: 48,
 							height: 48,
 						}}
 					>
-						<IconComponent sx={{ fontSize: 28 }} />
+						<IconComponent sx={{ fontSize: 28, color: theme.custom?.tintedAvatars ? avatarColor : '#fff' }} />
 					</Avatar>
 				</ListItemAvatar>
 				<ListItemText

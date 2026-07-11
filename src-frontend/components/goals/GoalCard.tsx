@@ -32,8 +32,8 @@ export const GoalCard = ({ goal, onClick, onContribute }: GoalCardProps) => {
 				}}
 			>
 				<Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
-					<Avatar sx={{ bgcolor: color, width: 44, height: 44 }}>
-						<IconComponent sx={{ fontSize: 24 }} />
+					<Avatar sx={{ bgcolor: theme.custom?.tintedAvatars ? alpha(color, 0.15) : color, width: 44, height: 44 }}>
+						<IconComponent sx={{ fontSize: 24, color: theme.custom?.tintedAvatars ? color : '#fff' }} />
 					</Avatar>
 					<Box sx={{ flex: 1, minWidth: 0 }}>
 						<Typography variant="body1" noWrap>

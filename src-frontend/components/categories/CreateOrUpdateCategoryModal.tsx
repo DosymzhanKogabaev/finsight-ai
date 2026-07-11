@@ -9,6 +9,7 @@ import {
 	Dialog,
 	DialogActions,
 	DialogContent,
+	Divider,
 	TextField,
 	Typography,
 	IconButton,
@@ -17,6 +18,7 @@ import {
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CategoryResponse } from '@/shared';
+import { useTheme as useAppTheme } from '../../providers/ThemeProvider';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { createCategory, deleteCategory, updateCategory } from '../../redux/slices/categories/asyncReducers';
 import {
@@ -25,6 +27,8 @@ import {
 	selectUpdateCategoryInfo,
 } from '../../redux/slices/categories/categoriesSlice';
 import { FetchState } from '../../redux/types';
+import { ApertureDialogHeader } from '../common/ApertureDialogHeader';
+import { ApertureFieldLabel } from '../common/ApertureFieldLabel';
 import { PillToggleGroup } from '../common/PillToggleGroup';
 import { CATEGORY_PRESET_COLORS, DEFAULT_CATEGORY_COLOR } from '../../utils/categoryColors';
 import { getAllCategoryIcons } from '../../utils/categoryIcons';
@@ -41,6 +45,8 @@ interface CreateOrUpdateCategoryModalProps {
 export const CreateOrUpdateCategoryModal = ({ open, onClose, onSaved, category }: CreateOrUpdateCategoryModalProps) => {
 	const { t } = useTranslation();
 	const theme = useTheme();
+	const { skin } = useAppTheme();
+	const isAperture = skin === 'aperture';
 	const dispatch = useAppDispatch();
 
 	const createInfo = useAppSelector(selectCreateCategoryInfo);
@@ -102,21 +108,39 @@ export const CreateOrUpdateCategoryModal = ({ open, onClose, onSaved, category }
 	};
 
 	const allIcons = getAllCategoryIcons();
+	const modalTitle = isEditing ? t('categories.edit') : t('categories.create');
 
 	return (
-		<Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+		<Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth fullScreen={isAperture}>
 			<DialogContent sx={{ p: 3 }}>
-				<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-					<Typography variant="h1">{isEditing ? t('categories.edit') : t('categories.create')}</Typography>
-					<IconButton onClick={onClose} disabled={isSaving || isDeleting}>
-						<CloseIcon sx={{ fontSize: 24, color: 'text.secondary' }} />
-					</IconButton>
-				</Box>
+				{isAperture ? (
+					<>
+						<ApertureDialogHeader
+							title={modalTitle}
+							onClose={onClose}
+							closeDisabled={isSaving || isDeleting}
+							rightAction={{
+								label: t('common.save'),
+								onClick: handleSave,
+								disabled: !name.trim() || isSaving || isDeleting,
+							}}
+						/>
+						<Divider sx={{ mb: 3 }} />
+					</>
+				) : (
+					<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+						<Typography variant="h1">{modalTitle}</Typography>
+						<IconButton onClick={onClose} disabled={isSaving || isDeleting}>
+							<CloseIcon sx={{ fontSize: 24, color: 'text.secondary' }} />
+						</IconButton>
+					</Box>
+				)}
 
 				{/* Name */}
+				{isAperture && <ApertureFieldLabel>{t('categories.name')}</ApertureFieldLabel>}
 				<TextField
 					fullWidth
-					label={t('categories.name')}
+					{...(isAperture ? { hiddenLabel: true } : { label: t('categories.name') })}
 					value={name}
 					onChange={(e) => setName(e.target.value)}
 					sx={{ mb: 3 }}
@@ -125,9 +149,13 @@ export const CreateOrUpdateCategoryModal = ({ open, onClose, onSaved, category }
 				/>
 
 				{/* Type */}
-				<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
-					{t('categories.type')}
-				</Typography>
+				{isAperture ? (
+					<ApertureFieldLabel>{t('categories.type')}</ApertureFieldLabel>
+				) : (
+					<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
+						{t('categories.type')}
+					</Typography>
+				)}
 				<Box sx={{ mb: 3 }}>
 					<PillToggleGroup
 						options={['income', 'expense'] as CategoryType[]}
@@ -141,9 +169,13 @@ export const CreateOrUpdateCategoryModal = ({ open, onClose, onSaved, category }
 				</Box>
 
 				{/* Color */}
-				<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1.5 }}>
-					{t('categories.color')}
-				</Typography>
+				{isAperture ? (
+					<ApertureFieldLabel>{t('categories.color')}</ApertureFieldLabel>
+				) : (
+					<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1.5 }}>
+						{t('categories.color')}
+					</Typography>
+				)}
 				<Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 1.5, mb: 3 }}>
 					{CATEGORY_PRESET_COLORS.map((color) => {
 						const isSelected = selectedColor === color.value;
@@ -173,9 +205,13 @@ export const CreateOrUpdateCategoryModal = ({ open, onClose, onSaved, category }
 				</Box>
 
 				{/* Icon */}
-				<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1.5 }}>
-					{t('categories.icon')}
-				</Typography>
+				{isAperture ? (
+					<ApertureFieldLabel>{t('categories.icon')}</ApertureFieldLabel>
+				) : (
+					<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1.5 }}>
+						{t('categories.icon')}
+					</Typography>
+				)}
 				<Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 1.5 }}>
 					{allIcons.map(({ name: iconName, component: IconComponent }) => {
 						const isSelected = selectedIcon === iconName;
@@ -216,9 +252,18 @@ export const CreateOrUpdateCategoryModal = ({ open, onClose, onSaved, category }
 			</DialogContent>
 
 			<DialogActions
-				sx={{ px: 3, pb: 3, gap: 1, justifyContent: isEditing && !confirmDelete ? 'space-between' : 'flex-end' }}
+				sx={
+					isAperture
+						? { px: 3, pb: 3, gap: 1, flexDirection: 'column', alignItems: 'stretch' }
+						: {
+								px: 3,
+								pb: 3,
+								gap: 1,
+								justifyContent: isEditing && !confirmDelete ? 'space-between' : 'flex-end',
+							}
+				}
 			>
-				{isEditing && !confirmDelete && (
+				{isEditing && !confirmDelete && !isAperture && (
 					<Button
 						variant="outlined"
 						color="error"
@@ -248,7 +293,32 @@ export const CreateOrUpdateCategoryModal = ({ open, onClose, onSaved, category }
 					</Box>
 				)}
 
-				{!confirmDelete && (
+				{!confirmDelete && isAperture && (
+					<>
+						<Button
+							fullWidth
+							variant="contained"
+							onClick={handleSave}
+							disabled={!name.trim() || isSaving || isDeleting}
+							startIcon={isSaving ? <CircularProgress size={16} color="inherit" /> : undefined}
+							sx={{ py: 1.5 }}
+						>
+							{modalTitle}
+						</Button>
+						{isEditing && (
+							<Button
+								fullWidth
+								onClick={() => setConfirmDelete(true)}
+								disabled={isSaving || isDeleting}
+								sx={{ color: 'error.main', fontWeight: 600 }}
+							>
+								{t('common.delete')}
+							</Button>
+						)}
+					</>
+				)}
+
+				{!confirmDelete && !isAperture && (
 					<Box sx={{ display: 'flex', gap: 1 }}>
 						<Button variant="outlined" onClick={onClose} disabled={isSaving || isDeleting}>
 							{t('common.cancel')}

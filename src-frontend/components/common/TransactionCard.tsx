@@ -7,8 +7,10 @@ import {
 	ListItemProps,
 	ListItemText,
 	Typography,
-	useTheme,
+	useTheme as useMuiTheme,
 } from '@mui/material';
+import { alpha } from '@mui/material/styles';
+import { useTheme as useAppTheme } from '../../providers/ThemeProvider';
 import { formatTransactionAmount, getCategoryIconComponent } from '../../utils';
 
 interface TransactionCardProps {
@@ -19,7 +21,8 @@ interface TransactionCardProps {
 	 */
 	currency?: string;
 	/**
-	 * Text shown under the amount on the right (date or time)
+	 * Text shown under the amount on the right (date or time).
+	 * On the Aperture skin this is merged into the subtitle instead.
 	 */
 	rightLabel: string;
 	/**
@@ -40,17 +43,21 @@ export const TransactionCard = ({
 	onClick,
 }: TransactionCardProps) => {
 	const displayCurrency = currency || transaction.currency || 'KZT';
-	const theme = useTheme();
-	
+	const theme = useMuiTheme();
+	const { skin } = useAppTheme();
+	const isAperture = skin === 'aperture';
+
 	// Defensive check for category - handle cases where category might be undefined/null
 	const category = transaction.category;
 	if (!category) {
 		console.error('Transaction missing category:', transaction);
 	}
-	
+
 	const categoryType = category?.type || 'expense'; // Default to expense if category is missing
 	const isIncome = categoryType === 'income';
 	const IconComponent = getCategoryIconComponent(category?.icon || null, categoryType);
+	const avatarColor = category?.color || theme.palette.primary.main;
+	const categoryName = category?.name || 'Unknown Category';
 
 	const MAX_LENGTH = 40;
 	const baseTitle = transaction.title;
@@ -68,21 +75,37 @@ export const TransactionCard = ({
 			}}
 		>
 			<ListItemAvatar>
-				<Avatar
-					sx={{
-						bgcolor: category?.color || theme.palette.primary.main,
-						width: 44,
-						height: 44,
-					}}
-				>
-					<IconComponent sx={{ fontSize: 24 }} />
-				</Avatar>
+				{isAperture ? (
+					<Box
+						sx={{
+							width: 40,
+							height: 40,
+							borderRadius: 2,
+							bgcolor: alpha(avatarColor, 0.15),
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+						}}
+					>
+						<IconComponent sx={{ fontSize: 20, color: avatarColor }} />
+					</Box>
+				) : (
+					<Avatar
+						sx={{
+							bgcolor: avatarColor,
+							width: 44,
+							height: 44,
+						}}
+					>
+						<IconComponent sx={{ fontSize: 24, color: '#fff' }} />
+					</Avatar>
+				)}
 			</ListItemAvatar>
 			<ListItemText
 				primary={<Typography variant="body1">{title}</Typography>}
 				secondary={
 					<Typography variant="body2" color="text.secondary">
-						{category?.name || 'Unknown Category'}
+						{isAperture ? `${categoryName} · ${rightLabel}` : categoryName}
 					</Typography>
 				}
 			/>
@@ -95,11 +118,12 @@ export const TransactionCard = ({
 				>
 					{formatTransactionAmount(transaction.amount, categoryType, displayCurrency)}
 				</Typography>
-				<Typography variant="body2" color="text.secondary">
-					{rightLabel}
-				</Typography>
+				{!isAperture && (
+					<Typography variant="body2" color="text.secondary">
+						{rightLabel}
+					</Typography>
+				)}
 			</Box>
 		</ListItem>
 	);
 };
-

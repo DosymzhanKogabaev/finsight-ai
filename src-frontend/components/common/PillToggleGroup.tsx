@@ -1,5 +1,6 @@
 import { Box, Button } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { useTheme } from '../../providers/ThemeProvider';
 
 export interface PillToggleOption<T extends string = string> {
 	value: T;
@@ -45,6 +46,8 @@ export const PillToggleGroup = <T extends string = string>({
 	px = 0,
 }: PillToggleGroupProps<T>) => {
 	const { t } = useTranslation();
+	const { skin } = useTheme();
+	const isAperture = skin === 'aperture';
 
 	// Normalize options to always have value and label
 	const normalizedOptions: PillToggleOption<T>[] = options.map((option) => {
@@ -61,7 +64,14 @@ export const PillToggleGroup = <T extends string = string>({
 	});
 
 	return (
-		<Box sx={{ display: 'flex', gap, width: fullWidth ? '100%' : 'auto' }}>
+		<Box
+			sx={{
+				display: 'flex',
+				gap: isAperture ? 0.5 : gap,
+				width: fullWidth ? '100%' : 'auto',
+				...(isAperture ? { bgcolor: 'action.hover', borderRadius: 999, p: 0.5 } : {}),
+			}}
+		>
 			{normalizedOptions.map((option, index) => {
 				const isSelected = value === option.value;
 				const isFirst = index === 0;
@@ -73,22 +83,40 @@ export const PillToggleGroup = <T extends string = string>({
 						onClick={() => onChange(option.value)}
 						variant={isSelected ? 'contained' : 'outlined'}
 						sx={{
-							borderRadius: '20px',
-							borderTopLeftRadius: isFirst ? 8 : 0,
-							borderBottomLeftRadius: isFirst ? 8 : 0,
-							borderTopRightRadius: isLast ? 8 : 0,
-							borderBottomRightRadius: isLast ? 8 : 0,
-							px: px,
-							py: py,
+							borderRadius: isAperture ? 999 : '20px',
+							...(isAperture
+								? {}
+								: {
+										borderTopLeftRadius: isFirst ? 8 : 0,
+										borderBottomLeftRadius: isFirst ? 8 : 0,
+										borderTopRightRadius: isLast ? 8 : 0,
+										borderBottomRightRadius: isLast ? 8 : 0,
+									}),
+							px,
+							py: isAperture ? 0.75 : py,
 							textTransform: 'none',
 							fontWeight: isSelected ? 600 : 400,
-							backgroundColor: isSelected ? 'primary.light' : 'action.hover',
-							color: isSelected ? 'primary.contrastText' : 'text.secondary',
+							backgroundColor: isSelected
+								? isAperture
+									? 'text.primary'
+									: 'primary.light'
+								: isAperture
+									? 'transparent'
+									: 'action.hover',
+							backgroundImage: isSelected && isAperture ? 'none' : undefined,
+							color: isSelected ? (isAperture ? 'background.paper' : 'primary.contrastText') : 'text.secondary',
+							border: isAperture ? 'none' : undefined,
 							borderColor: isSelected ? 'transparent' : 'divider',
 							boxShadow: 'none',
 							flex: fullWidth ? 1 : 'none',
 							'&:hover': {
-								backgroundColor: isSelected ? 'primary.light' : 'action.selected',
+								backgroundColor: isSelected
+									? isAperture
+										? 'text.primary'
+										: 'primary.light'
+									: isAperture
+										? 'transparent'
+										: 'action.selected',
 								borderColor: isSelected ? 'transparent' : 'divider',
 								boxShadow: 'none',
 							},

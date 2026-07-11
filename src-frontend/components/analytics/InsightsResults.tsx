@@ -12,6 +12,7 @@ interface InsightsResultsProps {
 export const InsightsResults = ({ result }: InsightsResultsProps) => {
 	const { t } = useTranslation();
 	const theme = useTheme();
+	const hasGlow = Boolean(theme.custom?.gradientGlow);
 
 	// leftover_amount/backend amounts here are already in major currency units
 	// (converted server-side for the LLM prompt), unlike the rest of the app's
@@ -23,9 +24,13 @@ export const InsightsResults = ({ result }: InsightsResultsProps) => {
 
 	return (
 		<Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-			<Card elevation={2}>
+			<Card elevation={2} sx={{ ...theme.custom?.gradientGlow }}>
 				<CardContent>
-					<Typography variant="subtitle2" color="text.secondary" gutterBottom>
+					<Typography
+						variant="subtitle2"
+						color={hasGlow ? 'rgba(255,255,255,0.85)' : 'text.secondary'}
+						gutterBottom
+					>
 						{result.period.label}
 					</Typography>
 					<Typography variant="body1">{result.summary}</Typography>

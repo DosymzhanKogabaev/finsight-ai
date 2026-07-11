@@ -37,7 +37,15 @@ export const AppLayout = ({ children }: AppLayoutProps) => {
 		<Box
 			sx={{
 				width: 'var(--xs)',
+				// `100vh` on mobile browsers is computed against the viewport with
+				// the address bar collapsed, so it overflows the *visible* viewport
+				// while the bar is expanded, forcing a reflow/jump as the browser's
+				// chrome collapses to accommodate it. `100dvh` tracks the actual
+				// visible viewport instead — fall back to `100vh` where unsupported.
 				minHeight: '100vh',
+				'@supports (min-height: 100dvh)': {
+					minHeight: '100dvh',
+				},
 				margin: '0 auto',
 				display: 'flex',
 				flexDirection: 'column',

@@ -29,9 +29,14 @@ export const PageStateHandler = ({ fetchInfo, children, showLoadingCondition = t
 	const { t } = useTranslation();
 
 	// Loading state
+	// Fixed height (not vh/dvh) — mobile browsers compute `vh` against the
+	// viewport with the address bar collapsed, so a `100vh` box here would
+	// overflow the *visible* viewport while the bar is expanded, forcing a
+	// reflow as the browser's chrome collapses to accommodate it. Since this
+	// is just a spinner, it doesn't need to track the viewport at all.
 	if (fetchInfo.status === FetchState.LOADING && showLoadingCondition) {
 		return (
-			<Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
+			<Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 320 }}>
 				<CircularProgress />
 			</Box>
 		);
@@ -40,7 +45,7 @@ export const PageStateHandler = ({ fetchInfo, children, showLoadingCondition = t
 	// Error state
 	if (fetchInfo.status === FetchState.ERROR) {
 		return (
-			<Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
+			<Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 320 }}>
 				<Typography variant="h6" color="error">
 					{fetchInfo.error?.message || t('error.generic')}
 				</Typography>

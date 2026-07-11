@@ -5,12 +5,17 @@
 import { PaletteMode } from '@mui/material';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
+export type ThemeSkin = 'classic' | 'aperture';
+
 interface ThemeContextType {
 	mode: PaletteMode;
 	toggleTheme: () => void;
+	skin: ThemeSkin;
+	setSkin: (skin: ThemeSkin) => void;
 }
 
-const THEME_KEY = 'edres-theme-preference';
+const THEME_KEY = 'theme-preference';
+const SKIN_KEY = 'theme-skin';
 
 // Function to get theme from localStorage
 const getStoredTheme = (): PaletteMode | null => {
@@ -25,6 +30,31 @@ const getStoredTheme = (): PaletteMode | null => {
 		console.error('Error accessing localStorage:', error);
 
 		return null;
+	}
+};
+
+// Function to get skin from localStorage
+const getStoredSkin = (): ThemeSkin => {
+	try {
+		const storedSkin = localStorage.getItem(SKIN_KEY);
+		if (storedSkin === 'classic' || storedSkin === 'aperture') {
+			return storedSkin;
+		}
+
+		return 'classic';
+	} catch (error) {
+		console.error('Error accessing localStorage:', error);
+
+		return 'classic';
+	}
+};
+
+// Function to save skin to localStorage
+const saveSkin = (skin: ThemeSkin): void => {
+	try {
+		localStorage.setItem(SKIN_KEY, skin);
+	} catch (error) {
+		console.error('Error saving skin to localStorage:', error);
 	}
 };
 
@@ -108,7 +138,14 @@ export const ThemeProvider: React.FC<{
 		});
 	};
 
-	return <ThemeContext.Provider value={{ mode, toggleTheme }}>{children}</ThemeContext.Provider>;
+	const [skin, setSkinState] = useState<ThemeSkin>(getStoredSkin);
+
+	const setSkin = (newSkin: ThemeSkin) => {
+		setSkinState(newSkin);
+		saveSkin(newSkin);
+	};
+
+	return <ThemeContext.Provider value={{ mode, toggleTheme, skin, setSkin }}>{children}</ThemeContext.Provider>;
 };
 
 export const useTheme = () => {

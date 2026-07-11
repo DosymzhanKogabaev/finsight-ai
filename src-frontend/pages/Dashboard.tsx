@@ -1,12 +1,13 @@
 import { Box, useTheme } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DashboardHeader, ExpenseBreakdown, RecentTransactions, SummaryCards } from '../components/dashboard';
+import { ApertureDashboardHeader, DashboardHeader, ExpenseBreakdown, RecentTransactions, SummaryCards } from '../components/dashboard';
 import { PageStateHandler } from '../components/common/PageStateHandler';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { getDashboardSummary } from '../redux/slices/dashboard/asyncReducers';
 import { selectDashboardSummary, selectGetDashboardSummaryInfo } from '../redux/slices/dashboard/dashboardSlice';
 import { CreateTransactionButton } from '../components/dashboard/CreateTransactionButton';
+import { useTheme as useAppTheme } from '../providers/ThemeProvider';
 
 /**
  * Dashboard page - Main view with balance, expense breakdown, and recent transactions
@@ -14,6 +15,7 @@ import { CreateTransactionButton } from '../components/dashboard/CreateTransacti
 export const Dashboard = () => {
 	const { t } = useTranslation();
 	const theme = useTheme();
+	const { skin } = useAppTheme();
 	const dispatch = useAppDispatch();
 
 	const summary = useAppSelector(selectDashboardSummary);
@@ -99,16 +101,28 @@ export const Dashboard = () => {
 		<PageStateHandler fetchInfo={summaryInfo}>
 			<Box sx={{ pb: 2 }}>
 				{/* Header with balance and month selector */}
-				<DashboardHeader
-					totalBalance={summaryData.totalBalance}
-					selectedMonth={selectedMonth}
-					onMonthChange={setSelectedMonth}
-				/>
+				{skin === 'aperture' ? (
+					<ApertureDashboardHeader
+						totalBalance={summaryData.totalBalance}
+						income={summaryData.income.amount}
+						expenses={summaryData.expenses.amount}
+						selectedMonth={selectedMonth}
+						onMonthChange={setSelectedMonth}
+					/>
+				) : (
+					<>
+						<DashboardHeader
+							totalBalance={summaryData.totalBalance}
+							selectedMonth={selectedMonth}
+							onMonthChange={setSelectedMonth}
+						/>
 
-				{/* Summary Cards */}
-				<Box sx={{ mb: 2 }}>
-					<SummaryCards income={summaryData.income} expenses={summaryData.expenses} />
-				</Box>
+						{/* Summary Cards */}
+						<Box sx={{ mb: 2 }}>
+							<SummaryCards income={summaryData.income} expenses={summaryData.expenses} />
+						</Box>
+					</>
+				)}
 
 				{/* Expense Breakdown Chart */}
 				{expenseBreakdown.length > 0 && (

@@ -8,6 +8,7 @@
 
 #root {
 	display: flex;
+	--xxs: 420px;
 	--xs: 448px;
 	--sm: 640px;
 	--md: 768px;

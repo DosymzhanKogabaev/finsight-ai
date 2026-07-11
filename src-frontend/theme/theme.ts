@@ -1,10 +1,26 @@
 import { createTheme as createMuiTheme, responsiveFontSizes } from '@mui/material/styles';
+import type { SxProps } from '@mui/material/styles';
 
 /**
  * Fintech-focused color palette
  * Clean, minimal, professional design for financial applications
  */
-type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'light' | 'dark';
+
+declare module '@mui/material/styles' {
+	interface Theme {
+		custom: {
+			gradientGlow?: SxProps<Theme>;
+			tintedAvatars: boolean;
+		};
+	}
+	interface ThemeOptions {
+		custom?: {
+			gradientGlow?: SxProps<Theme>;
+			tintedAvatars?: boolean;
+		};
+	}
+}
 
 export const createTheme = (mode: ThemeMode) => {
 	return responsiveFontSizes(
@@ -104,6 +120,10 @@ export const createTheme = (mode: ThemeMode) => {
 			},
 			shape: {
 				borderRadius: 8,
+			},
+			custom: {
+				gradientGlow: undefined,
+				tintedAvatars: false,
 			},
 			components: {
 				MuiCssBaseline: {

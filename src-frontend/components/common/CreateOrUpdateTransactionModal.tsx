@@ -9,13 +9,16 @@ import {
 	Dialog,
 	DialogActions,
 	DialogContent,
+	Divider,
 	IconButton,
+	InputAdornment,
 	TextField,
 	Typography,
 	useTheme,
 } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useTheme as useAppTheme } from '../../providers/ThemeProvider';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { getCategories } from '../../redux/slices/categories/asyncReducers';
 import { selectCategories, selectGetCategoriesInfo } from '../../redux/slices/categories/categoriesSlice';
@@ -30,6 +33,9 @@ import {
 import { FetchState } from '../../redux/types';
 import { getErrorMessage } from '../../utils/errorHandler';
 import { getCategoryIconComponent } from '../../utils/categoryIcons';
+import { getCurrencySymbol } from '../../utils/currency';
+import { ApertureDialogHeader } from './ApertureDialogHeader';
+import { ApertureFieldLabel } from './ApertureFieldLabel';
 import { PillToggleGroup } from './PillToggleGroup';
 
 type TransactionType = 'income' | 'expense' | 'goal_contribution';
@@ -71,6 +77,8 @@ export const CreateOrUpdateTransactionModal = ({
 }: CreateOrUpdateTransactionModalProps) => {
 	const { t } = useTranslation();
 	const theme = useTheme();
+	const { skin } = useAppTheme();
+	const isAperture = skin === 'aperture';
 	const dispatch = useAppDispatch();
 
 	const TITLE_MAX_LENGTH = 60;
@@ -263,20 +271,33 @@ export const CreateOrUpdateTransactionModal = ({
 		: t('transactions.create');
 
 	return (
-		<Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
+		<Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth fullScreen={isAperture}>
 			<DialogContent sx={{ p: 3 }}>
 				{/* Header */}
-				<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-					<Typography variant="h1">{modalTitle}</Typography>
-					<IconButton onClick={handleClose} disabled={isSubmitting}>
-						<CloseIcon sx={{ fontSize: 24, color: 'text.secondary' }} />
-					</IconButton>
-				</Box>
+				{isAperture ? (
+					<>
+						<ApertureDialogHeader
+							title={modalTitle}
+							onClose={handleClose}
+							closeDisabled={isSubmitting}
+							rightAction={{ label: t('common.save'), onClick: handleSubmit, disabled: isSubmitting || isDeleting }}
+						/>
+						<Divider sx={{ mb: 3 }} />
+					</>
+				) : (
+					<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+						<Typography variant="h1">{modalTitle}</Typography>
+						<IconButton onClick={handleClose} disabled={isSubmitting}>
+							<CloseIcon sx={{ fontSize: 24, color: 'text.secondary' }} />
+						</IconButton>
+					</Box>
+				)}
 
 				{/* Title */}
+				{isAperture && <ApertureFieldLabel>{t('transactions.name')}</ApertureFieldLabel>}
 				<TextField
 					fullWidth
-					label={t('transactions.name')}
+					{...(isAperture ? { hiddenLabel: true } : { label: t('transactions.name') })}
 					value={title}
 					onChange={(e) => setTitle(e.target.value.slice(0, TITLE_MAX_LENGTH))}
 					inputProps={{ maxLength: TITLE_MAX_LENGTH }}
@@ -286,9 +307,13 @@ export const CreateOrUpdateTransactionModal = ({
 				/>
 
 				{/* Type */}
-				<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
-					{t('categories.type')}
-				</Typography>
+				{isAperture ? (
+					<ApertureFieldLabel>{t('categories.type')}</ApertureFieldLabel>
+				) : (
+					<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
+						{t('categories.type')}
+					</Typography>
+				)}
 				<Box sx={{ mb: 3 }}>
 					<PillToggleGroup
 						options={[{ value: 'income' }, { value: 'expense' }, { value: 'goal_contribution', label: t('goals.goal') }]}
@@ -302,83 +327,137 @@ export const CreateOrUpdateTransactionModal = ({
 				</Box>
 
 				{/* Category grid */}
-				<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1.5 }}>
-					{type === 'goal_contribution' ? t('goals.title') : t('transactions.category')}
-				</Typography>
-				<Box
-					sx={{
-						display: 'grid',
-						gridTemplateColumns: 'repeat(3, 1fr)',
-						gap: 1,
-						mb: fieldErrors.category ? 0.5 : 3,
-					}}
-				>
-					{filteredCategories.map((category) => {
-						const isSelected = categoryId === category.id;
-						const IconComponent = getCategoryIconComponent(
-							category.icon ?? null,
-							category.type,
-						);
-						return (
-							<Box
-								key={category.id}
-								onClick={() => {
-									setCategoryId(category.id);
-									setFieldErrors((prev) => ({ ...prev, category: undefined }));
-								}}
-								sx={{
-									display: 'flex',
-									flexDirection: 'column',
-									alignItems: 'center',
-									gap: 0.75,
-									p: 0.75,
-									borderRadius: 2,
-									cursor: 'pointer',
-									outline: isSelected
-										? `2px solid ${theme.palette.primary.main}`
-										: '2px solid transparent',
-									transition: 'outline-color 0.15s',
-									'&:hover': { bgcolor: 'action.hover' },
-								}}
-							>
-								<Avatar
+				{isAperture ? (
+					<ApertureFieldLabel>
+						{type === 'goal_contribution' ? t('goals.title') : t('transactions.category')}
+					</ApertureFieldLabel>
+				) : (
+					<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1.5 }}>
+						{type === 'goal_contribution' ? t('goals.title') : t('transactions.category')}
+					</Typography>
+				)}
+				{isAperture ? (
+					<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: fieldErrors.category ? 0.5 : 3 }}>
+						{filteredCategories.map((category) => {
+							const isSelected = categoryId === category.id;
+							const categoryColor = category.color || theme.palette.primary.main;
+							const IconComponent = getCategoryIconComponent(category.icon ?? null, category.type);
+							return (
+								<Box
+									key={category.id}
+									onClick={() => {
+										setCategoryId(category.id);
+										setFieldErrors((prev) => ({ ...prev, category: undefined }));
+									}}
 									sx={{
-										bgcolor: category.color || theme.palette.primary.main,
-										width: 52,
-										height: 52,
+										display: 'flex',
+										alignItems: 'center',
+										gap: 0.75,
+										px: 1.75,
+										py: 0.9,
+										borderRadius: 999,
+										cursor: 'pointer',
+										bgcolor: isSelected ? categoryColor : 'action.hover',
+										transition: 'background-color 0.15s',
 									}}
 								>
-									<IconComponent sx={{ fontSize: 26 }} />
-								</Avatar>
+									<IconComponent
+										sx={{ fontSize: 18, color: isSelected ? '#FFFFFF' : categoryColor }}
+									/>
+									<Typography
+										sx={{
+											fontSize: '0.85rem',
+											fontWeight: isSelected ? 600 : 400,
+											color: isSelected ? '#FFFFFF' : 'text.secondary',
+										}}
+									>
+										{category.name}
+									</Typography>
+								</Box>
+							);
+						})}
+						{filteredCategories.length === 0 && (
+							<Typography variant="body2" color="text.secondary" sx={{ py: 2 }}>
+								{type === 'goal_contribution' ? t('goals.noGoals') : t('categories.noCategories')}
+							</Typography>
+						)}
+					</Box>
+				) : (
+					<Box
+						sx={{
+							display: 'grid',
+							gridTemplateColumns: 'repeat(3, 1fr)',
+							gap: 1,
+							mb: fieldErrors.category ? 0.5 : 3,
+						}}
+					>
+						{filteredCategories.map((category) => {
+							const isSelected = categoryId === category.id;
+							const IconComponent = getCategoryIconComponent(
+								category.icon ?? null,
+								category.type,
+							);
+							return (
+								<Box
+									key={category.id}
+									onClick={() => {
+										setCategoryId(category.id);
+										setFieldErrors((prev) => ({ ...prev, category: undefined }));
+									}}
+									sx={{
+										display: 'flex',
+										flexDirection: 'column',
+										alignItems: 'center',
+										gap: 0.75,
+										p: 0.75,
+										borderRadius: 2,
+										cursor: 'pointer',
+										outline: isSelected
+											? `2px solid ${theme.palette.primary.main}`
+											: '2px solid transparent',
+										transition: 'outline-color 0.15s',
+										'&:hover': { bgcolor: 'action.hover' },
+									}}
+								>
+									<Avatar
+										sx={{
+											bgcolor: category.color || theme.palette.primary.main,
+											width: 52,
+											height: 52,
+										}}
+									>
+										<IconComponent sx={{ fontSize: 26 }} />
+									</Avatar>
+								<Typography
+									sx={{
+										fontSize: '0.65rem',
+										textAlign: 'center',
+										lineHeight: 1.2,
+										display: '-webkit-box',
+										WebkitLineClamp: 2,
+										WebkitBoxOrient: 'vertical',
+										overflow: 'hidden',
+										wordBreak: 'break-word',
+										width: '100%',
+										color: isSelected ? 'primary.main' : 'text.secondary',
+									}}
+								>
+										{category.name}
+									</Typography>
+								</Box>
+							);
+						})}
+						{filteredCategories.length === 0 && (
 							<Typography
-								sx={{
-									fontSize: '0.65rem',
-									textAlign: 'center',
-									lineHeight: 1.2,
-									display: '-webkit-box',
-									WebkitLineClamp: 2,
-									WebkitBoxOrient: 'vertical',
-									overflow: 'hidden',
-									wordBreak: 'break-word',
-									width: '100%',
-									color: isSelected ? 'primary.main' : 'text.secondary',
-								}}
+								variant="body2"
+								color="text.secondary"
+								sx={{ gridColumn: '1 / -1', py: 2, textAlign: 'center' }}
 							>
-									{category.name}
-								</Typography>
-							</Box>
-						);
-					})}
-					{filteredCategories.length === 0 && (
-						<Typography
-							variant="body2"
-							color="text.secondary"
-							sx={{ gridColumn: '1 / -1', py: 2, textAlign: 'center' }}
-						>
-							{type === 'goal_contribution' ? t('goals.noGoals') : t('categories.noCategories')}
-						</Typography>
-					)}
-				</Box>
+								{type === 'goal_contribution' ? t('goals.noGoals') : t('categories.noCategories')}
+							</Typography>
+						)}
+					</Box>
+				)}
 				{fieldErrors.category && (
 					<Typography variant="caption" color="error" sx={{ display: 'block', mb: 3 }}>
 						{fieldErrors.category}
@@ -386,22 +465,39 @@ export const CreateOrUpdateTransactionModal = ({
 				)}
 
 				{/* Amount */}
+				{isAperture && <ApertureFieldLabel>{t('transactions.amount')}</ApertureFieldLabel>}
 				<TextField
 					fullWidth
-					label={t('transactions.amount')}
+					{...(isAperture ? { hiddenLabel: true } : { label: t('transactions.amount') })}
 					value={amount}
 					onChange={(e) => setAmount(e.target.value)}
 					type="number"
-					slotProps={{ htmlInput: { step: '0.01', min: '0' } }}
+					slotProps={{
+						htmlInput: { step: '0.01', min: '0' },
+						...(isAperture
+							? {
+									input: {
+										startAdornment: (
+											<InputAdornment position="start">
+												<Typography sx={{ fontWeight: 700, fontSize: '1.5rem' }}>
+													{getCurrencySymbol('KZT')}
+												</Typography>
+											</InputAdornment>
+										),
+									},
+								}
+							: {}),
+					}}
 					error={!!fieldErrors.amount}
 					helperText={fieldErrors.amount}
-					sx={{ mb: 3 }}
+					sx={{ mb: 3, ...(isAperture ? { '& input': { fontWeight: 700, fontSize: '1.5rem' } } : {}) }}
 				/>
 
 				{/* Date */}
+				{isAperture && <ApertureFieldLabel>{t('transactions.date')}</ApertureFieldLabel>}
 				<TextField
 					fullWidth
-					label={t('transactions.date')}
+					{...(isAperture ? { hiddenLabel: true } : { label: t('transactions.date') })}
 					type="date"
 					value={date}
 					onChange={(e) => setDate(e.target.value)}
@@ -413,9 +509,17 @@ export const CreateOrUpdateTransactionModal = ({
 				/>
 
 				{/* Description */}
+				{isAperture && (
+					<ApertureFieldLabel>
+						{t('transactions.description')}{' '}
+						<Box component="span" sx={{ textTransform: 'none', fontWeight: 400 }}>
+							({t('common.optional', { defaultValue: 'optional' })})
+						</Box>
+					</ApertureFieldLabel>
+				)}
 				<TextField
 					fullWidth
-					label={t('transactions.description')}
+					{...(isAperture ? { hiddenLabel: true } : { label: t('transactions.description') })}
 					value={description}
 					onChange={(e) => setDescription(e.target.value.slice(0, DESCRIPTION_MAX_LENGTH))}
 					multiline
@@ -432,14 +536,18 @@ export const CreateOrUpdateTransactionModal = ({
 			</DialogContent>
 
 			<DialogActions
-				sx={{
-					px: 3,
-					pb: 3,
-					gap: 1,
-					justifyContent: isUpdateMode && !confirmDelete ? 'space-between' : 'flex-end',
-				}}
+				sx={
+					isAperture
+						? { px: 3, pb: 3, gap: 1, flexDirection: 'column', alignItems: 'stretch' }
+						: {
+								px: 3,
+								pb: 3,
+								gap: 1,
+								justifyContent: isUpdateMode && !confirmDelete ? 'space-between' : 'flex-end',
+							}
+				}
 			>
-				{isUpdateMode && !confirmDelete && (
+				{isUpdateMode && !confirmDelete && !isAperture && (
 					<Button
 						variant="outlined"
 						color="error"
@@ -469,7 +577,32 @@ export const CreateOrUpdateTransactionModal = ({
 					</Box>
 				)}
 
-				{!confirmDelete && (
+				{!confirmDelete && isAperture && (
+					<>
+						<Button
+							fullWidth
+							variant="contained"
+							onClick={handleSubmit}
+							disabled={isSubmitting || isDeleting}
+							startIcon={isSubmitting ? <CircularProgress size={16} color="inherit" /> : undefined}
+							sx={{ py: 1.5 }}
+						>
+							{modalTitle}
+						</Button>
+						{isUpdateMode && (
+							<Button
+								fullWidth
+								onClick={() => setConfirmDelete(true)}
+								disabled={isSubmitting || isDeleting}
+								sx={{ color: 'error.main', fontWeight: 600 }}
+							>
+								{t('common.delete')}
+							</Button>
+						)}
+					</>
+				)}
+
+				{!confirmDelete && !isAperture && (
 					<Box sx={{ display: 'flex', gap: 1 }}>
 						<Button variant="outlined" onClick={handleClose} disabled={isSubmitting || isDeleting}>
 							{t('common.cancel')}

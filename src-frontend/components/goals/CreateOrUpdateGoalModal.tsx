@@ -9,6 +9,8 @@ import {
 	Dialog,
 	DialogActions,
 	DialogContent,
+	Divider,
+	InputAdornment,
 	TextField,
 	Typography,
 	IconButton,
@@ -17,12 +19,16 @@ import {
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GoalResponse } from '@/shared';
+import { useTheme as useAppTheme } from '../../providers/ThemeProvider';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { createGoal, deleteGoal, updateGoal } from '../../redux/slices/goals/asyncReducers';
 import { selectCreateGoalInfo, selectDeleteGoalInfo, selectUpdateGoalInfo } from '../../redux/slices/goals/goalsSlice';
 import { FetchState } from '../../redux/types';
 import { CATEGORY_PRESET_COLORS, DEFAULT_CATEGORY_COLOR } from '../../utils/categoryColors';
 import { getAllCategoryIcons } from '../../utils/categoryIcons';
+import { getCurrencySymbol } from '../../utils/currency';
+import { ApertureDialogHeader } from '../common/ApertureDialogHeader';
+import { ApertureFieldLabel } from '../common/ApertureFieldLabel';
 
 interface CreateOrUpdateGoalModalProps {
 	open: boolean;
@@ -58,6 +64,8 @@ const formatAmountFromMinorUnits = (amountInMinorUnits: number) => {
 export const CreateOrUpdateGoalModal = ({ open, onClose, onSaved, goal }: CreateOrUpdateGoalModalProps) => {
 	const { t } = useTranslation();
 	const theme = useTheme();
+	const { skin } = useAppTheme();
+	const isAperture = skin === 'aperture';
 	const dispatch = useAppDispatch();
 
 	const createInfo = useAppSelector(selectCreateGoalInfo);
@@ -139,21 +147,35 @@ export const CreateOrUpdateGoalModal = ({ open, onClose, onSaved, goal }: Create
 
 	const allIcons = getAllCategoryIcons();
 	const isSaveDisabled = !name.trim() || !targetAmount || parseFloat(targetAmount) <= 0 || isSaving || isDeleting;
+	const modalTitle = isEditing ? t('goals.edit') : t('goals.create');
 
 	return (
-		<Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+		<Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth fullScreen={isAperture}>
 			<DialogContent sx={{ p: 3 }}>
-				<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-					<Typography variant="h1">{isEditing ? t('goals.edit') : t('goals.create')}</Typography>
-					<IconButton onClick={onClose} disabled={isSaving || isDeleting}>
-						<CloseIcon sx={{ fontSize: 24, color: 'text.secondary' }} />
-					</IconButton>
-				</Box>
+				{isAperture ? (
+					<>
+						<ApertureDialogHeader
+							title={modalTitle}
+							onClose={onClose}
+							closeDisabled={isSaving || isDeleting}
+							rightAction={{ label: t('common.save'), onClick: handleSave, disabled: isSaveDisabled }}
+						/>
+						<Divider sx={{ mb: 3 }} />
+					</>
+				) : (
+					<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+						<Typography variant="h1">{modalTitle}</Typography>
+						<IconButton onClick={onClose} disabled={isSaving || isDeleting}>
+							<CloseIcon sx={{ fontSize: 24, color: 'text.secondary' }} />
+						</IconButton>
+					</Box>
+				)}
 
 				{/* Name */}
+				{isAperture && <ApertureFieldLabel>{t('goals.name')}</ApertureFieldLabel>}
 				<TextField
 					fullWidth
-					label={t('goals.name')}
+					{...(isAperture ? { hiddenLabel: true } : { label: t('goals.name') })}
 					value={name}
 					onChange={(e) => setName(e.target.value)}
 					sx={{ mb: 3 }}
@@ -162,21 +184,38 @@ export const CreateOrUpdateGoalModal = ({ open, onClose, onSaved, goal }: Create
 				/>
 
 				{/* Target amount */}
+				{isAperture && <ApertureFieldLabel>{t('goals.targetAmount')}</ApertureFieldLabel>}
 				<TextField
 					fullWidth
 					type="number"
-					label={t('goals.targetAmount')}
+					{...(isAperture ? { hiddenLabel: true } : { label: t('goals.targetAmount') })}
 					value={targetAmount}
 					onChange={(e) => setTargetAmount(e.target.value)}
-					sx={{ mb: 3 }}
+					sx={{ mb: 3, ...(isAperture ? { '& input': { fontWeight: 700, fontSize: '1.5rem' } } : {}) }}
 					inputProps={{ min: 0, step: '0.01' }}
+					slotProps={
+						isAperture
+							? {
+									input: {
+										startAdornment: (
+											<InputAdornment position="start">
+												<Typography sx={{ fontWeight: 700, fontSize: '1.5rem' }}>
+													{getCurrencySymbol('KZT')}
+												</Typography>
+											</InputAdornment>
+										),
+									},
+								}
+							: undefined
+					}
 				/>
 
 				{/* Target date (optional) */}
+				{isAperture && <ApertureFieldLabel>{t('goals.targetDate')}</ApertureFieldLabel>}
 				<TextField
 					fullWidth
 					type="date"
-					label={t('goals.targetDate')}
+					{...(isAperture ? { hiddenLabel: true } : { label: t('goals.targetDate') })}
 					value={targetDate}
 					onChange={(e) => setTargetDate(e.target.value)}
 					InputLabelProps={{ shrink: true }}
@@ -185,9 +224,13 @@ export const CreateOrUpdateGoalModal = ({ open, onClose, onSaved, goal }: Create
 				/>
 
 				{/* Color */}
-				<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1.5 }}>
-					{t('goals.color')}
-				</Typography>
+				{isAperture ? (
+					<ApertureFieldLabel>{t('goals.color')}</ApertureFieldLabel>
+				) : (
+					<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1.5 }}>
+						{t('goals.color')}
+					</Typography>
+				)}
 				<Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 1.5, mb: 3 }}>
 					{CATEGORY_PRESET_COLORS.map((color) => {
 						const isSelected = selectedColor === color.value;
@@ -217,9 +260,13 @@ export const CreateOrUpdateGoalModal = ({ open, onClose, onSaved, goal }: Create
 				</Box>
 
 				{/* Icon */}
-				<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1.5 }}>
-					{t('goals.icon')}
-				</Typography>
+				{isAperture ? (
+					<ApertureFieldLabel>{t('goals.icon')}</ApertureFieldLabel>
+				) : (
+					<Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1.5 }}>
+						{t('goals.icon')}
+					</Typography>
+				)}
 				<Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 1.5 }}>
 					{allIcons.map(({ name: iconName, component: IconComponent }) => {
 						const isSelected = selectedIcon === iconName;
@@ -260,9 +307,18 @@ export const CreateOrUpdateGoalModal = ({ open, onClose, onSaved, goal }: Create
 			</DialogContent>
 
 			<DialogActions
-				sx={{ px: 3, pb: 3, gap: 1, justifyContent: isEditing && !confirmDelete ? 'space-between' : 'flex-end' }}
+				sx={
+					isAperture
+						? { px: 3, pb: 3, gap: 1, flexDirection: 'column', alignItems: 'stretch' }
+						: {
+								px: 3,
+								pb: 3,
+								gap: 1,
+								justifyContent: isEditing && !confirmDelete ? 'space-between' : 'flex-end',
+							}
+				}
 			>
-				{isEditing && !confirmDelete && (
+				{isEditing && !confirmDelete && !isAperture && (
 					<Button
 						variant="outlined"
 						color="error"
@@ -292,7 +348,32 @@ export const CreateOrUpdateGoalModal = ({ open, onClose, onSaved, goal }: Create
 					</Box>
 				)}
 
-				{!confirmDelete && (
+				{!confirmDelete && isAperture && (
+					<>
+						<Button
+							fullWidth
+							variant="contained"
+							onClick={handleSave}
+							disabled={isSaveDisabled}
+							startIcon={isSaving ? <CircularProgress size={16} color="inherit" /> : undefined}
+							sx={{ py: 1.5 }}
+						>
+							{modalTitle}
+						</Button>
+						{isEditing && (
+							<Button
+								fullWidth
+								onClick={() => setConfirmDelete(true)}
+								disabled={isSaving || isDeleting}
+								sx={{ color: 'error.main', fontWeight: 600 }}
+							>
+								{t('common.delete')}
+							</Button>
+						)}
+					</>
+				)}
+
+				{!confirmDelete && !isAperture && (
 					<Box sx={{ display: 'flex', gap: 1 }}>
 						<Button variant="outlined" onClick={onClose} disabled={isSaving || isDeleting}>
 							{t('common.cancel')}
