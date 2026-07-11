@@ -46,9 +46,10 @@ reproduce them exactly as given, even if they are in a different language than t
 
 /**
  * Checks the user's current usage against their tier quota. Throws if the quota is
- * already spent — Pro's counter is lazily reset on a rolling monthly cycle (handled by
- * getUserById, not here, so the reset isn't gated behind hitting this endpoint), while
- * Free's is a one-time lifetime allowance that never resets.
+ * already spent. Free's quota is a one-time lifetime allowance that never resets; Pro's
+ * is meant to renew monthly, but that reset isn't implemented yet — it belongs with the
+ * future billing cron (see the comment on FREE_QUOTA_TOKENS/PRO_QUOTA_TOKENS), so for now
+ * Pro's usage also just accumulates.
  */
 async function reserveQuota(env: Env, userId: number): Promise<{ usageTokens: number; quota: number }> {
 	const user = await getUserById(env, userId);

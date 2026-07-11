@@ -3,11 +3,12 @@
 // Shared between frontend (usage display) and backend (quota enforcement) so they can't drift.
 //
 // FREE_QUOTA_TOKENS is a one-time, lifetime allowance — it lets a new user trial AI insights,
-// but never renews, so it doesn't undercut the incentive to upgrade. PRO_QUOTA_TOKENS renews
-// every PRO_BILLING_PERIOD_SECONDS.
+// but never renews, so it doesn't undercut the incentive to upgrade. PRO_QUOTA_TOKENS is meant
+// to renew monthly, but that reset isn't implemented yet — it belongs with the future billing
+// cron that actually charges the card on renewal, not as a bare timer (see subscription_renew_at
+// on the users table). Until that cron exists, Pro's usage also just accumulates unbounded.
 export const FREE_QUOTA_TOKENS = 15000;
 export const PRO_QUOTA_TOKENS = 300000;
-export const PRO_BILLING_PERIOD_SECONDS = 30 * 24 * 60 * 60;
 
 export const resolveQuotaTokens = (subscriptionPlan: string): number =>
 	subscriptionPlan === 'pro' ? PRO_QUOTA_TOKENS : FREE_QUOTA_TOKENS;
