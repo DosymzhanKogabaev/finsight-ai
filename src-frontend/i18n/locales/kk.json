@@ -185,6 +185,8 @@
 		"genericErrorMessage": "Бірдеңе дұрыс болмады. Қайта көріңіз.",
 		"historyTitle": "Өткен талдаулар",
 		"noHistory": "Әзірге өткен талдаулар жоқ.",
-		"tokensUsed": "{{used}} / {{quota}} токен осы айда пайдаланылды"
+		"aiCreditsLabel": "AI-инсайттар",
+		"tokensUsed": "{{used}} / {{quota}} пайдаланылды",
+		"resetsOn": "{{date}} жаңарады"
 	}
 }

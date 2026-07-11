@@ -1,4 +1,4 @@
-import { Box, Button, Card, CardContent, Typography } from '@mui/material';
+import { Box, Button, Card, CardContent, LinearProgress, Typography, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { resolveQuotaTokens } from '@/shared';
 import { useAppSelector } from '../../redux/hooks';
@@ -12,8 +12,13 @@ interface AnalyticsPeriodHeaderProps {
 	analyzing: boolean;
 }
 
+const formatResetDate = (unixSeconds: number) => {
+	return new Date(unixSeconds * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+};
+
 export const AnalyticsPeriodHeader = ({ dateRange, onDateRangeChange, onAnalyze, analyzing }: AnalyticsPeriodHeaderProps) => {
 	const { t } = useTranslation();
+	const theme = useTheme();
 	const currentUser = useAppSelector(selectCurrentUser);
 
 	// Quota resets lazily server-side (on the next analyze call after the
@@ -24,6 +29,8 @@ export const AnalyticsPeriodHeader = ({ dateRange, onDateRangeChange, onAnalyze,
 	const now = Math.floor(Date.now() / 1000);
 	const periodRolledOver = currentUser?.subscription_renew_at == null || now >= currentUser.subscription_renew_at;
 	const usedTokens = currentUser && !periodRolledOver ? currentUser.ai_usage_tokens : 0;
+	const usedPercent = quota ? Math.min(100, (usedTokens / quota) * 100) : 0;
+	const hasGlow = Boolean(theme.custom?.gradientGlow);
 
 	return (
 		<Box sx={{ mb: 2 }}>
@@ -34,13 +41,39 @@ export const AnalyticsPeriodHeader = ({ dateRange, onDateRangeChange, onAnalyze,
 			<Card elevation={2}>
 				<CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
 					<DateRangePicker value={dateRange} onChange={onDateRangeChange} />
-					{quota !== null && (
-						<Typography variant="caption" color="text.secondary" sx={{ textAlign: 'center' }}>
-							{t('analytics.tokensUsed', {
-								used: usedTokens.toLocaleString(),
-								quota: quota.toLocaleString(),
-							})}
-						</Typography>
+					{quota !== null && currentUser && (
+						<Box>
+							<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.75 }}>
+								<Typography variant="body2" sx={{ fontWeight: 600 }}>
+									{t('analytics.aiCreditsLabel')}
+								</Typography>
+								<Typography variant="body2" color="text.secondary">
+									{t('analytics.tokensUsed', { used: usedTokens.toLocaleString(), quota: quota.toLocaleString() })}
+								</Typography>
+							</Box>
+							<LinearProgress
+								variant="determinate"
+								value={usedPercent}
+								sx={{
+									height: 8,
+									borderRadius: 4,
+									bgcolor: 'action.hover',
+									'& .MuiLinearProgress-bar': {
+										borderRadius: 4,
+										...(hasGlow
+											? {
+													backgroundImage: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+												}
+											: { bgcolor: 'primary.main' }),
+									},
+								}}
+							/>
+							{!periodRolledOver && currentUser.subscription_renew_at != null && (
+								<Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.75 }}>
+									{t('analytics.resetsOn', { date: formatResetDate(currentUser.subscription_renew_at) })}
+								</Typography>
+							)}
+						</Box>
 					)}
 					<Button variant="contained" fullWidth onClick={onAnalyze} disabled={analyzing}>
 						{analyzing ? t('analytics.analyzing') : t('analytics.analyzeButton')}

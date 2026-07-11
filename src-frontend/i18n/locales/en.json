@@ -185,6 +185,8 @@
 		"genericErrorMessage": "Something went wrong. Please try again.",
 		"historyTitle": "Past analyses",
 		"noHistory": "No past analyses yet.",
-		"tokensUsed": "{{used}} / {{quota}} tokens used this month"
+		"aiCreditsLabel": "AI Insights",
+		"tokensUsed": "{{used}} / {{quota}} used",
+		"resetsOn": "Resets {{date}}"
 	}
 }
