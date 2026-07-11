@@ -52,6 +52,15 @@ export const userSlice = createSlice({
 			state.accessToken = null;
 			state.refreshToken = null;
 			state.isAuthenticated = false;
+			// Fetch-status trackers are persisted to localStorage along with the rest
+			// of this slice, so without this a prior session's "success" status leaks
+			// into the next login and prevents any code that gates a re-fetch on
+			// status === IDLE (e.g. ProtectedRoute's getMe() dispatch) from ever firing
+			// again post-logout.
+			state.loginInfo = { status: FetchState.IDLE, error: null };
+			state.registerInfo = { status: FetchState.IDLE, error: null };
+			state.refreshAccessTokenInfo = { status: FetchState.IDLE, error: null };
+			state.getMeInfo = { status: FetchState.IDLE, error: null };
 		},
 	},
 	extraReducers: (builder) => {
@@ -102,5 +111,6 @@ export const selectCurrentUser = (state: RootState) => state.user.currentUser;
 export const selectAccessToken = (state: RootState) => state.user.accessToken;
 export const selectRefreshToken = (state: RootState) => state.user.refreshToken;
 export const selectIsAuthenticated = (state: RootState) => state.user.isAuthenticated;
+export const selectGetMeInfo = (state: RootState) => state.user.getMeInfo;
 
 export default userSlice.reducer;
