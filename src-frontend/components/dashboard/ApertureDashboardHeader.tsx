@@ -4,7 +4,7 @@ import { Avatar, Box, Card, CardContent, IconButton, Typography, useTheme } from
 import { alpha } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { formatAmount, getInitials } from '../../utils';
+import { formatAmount, getAvatarUrl, getInitials } from '../../utils';
 import { useAppSelector } from '../../redux/hooks';
 import { selectCurrentUser } from '../../redux/slices/user/userSlice';
 import { MainRoutes } from '../../routes/routes';
@@ -57,6 +57,7 @@ export const ApertureDashboardHeader = ({
 			<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
 				<Typography variant="h1">FinSight AI</Typography>
 				<Avatar
+					src={getAvatarUrl(currentUser?.avatar_url)}
 					onClick={() => navigate(MainRoutes.ACCOUNT)}
 					sx={{
 						width: 36,

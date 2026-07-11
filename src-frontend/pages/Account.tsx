@@ -10,7 +10,7 @@ import { alpha } from '@mui/material/styles';
 import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { getInitials } from '../utils';
+import { getAvatarUrl, getInitials } from '../utils';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { logout, selectCurrentUser } from '../redux/slices/user/userSlice';
 import { AuthRoutes, MainRoutes } from '../routes/routes';
@@ -92,6 +92,7 @@ export const Account = () => {
 				<CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
 					<Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
 						<Avatar
+							src={getAvatarUrl(currentUser?.avatar_url)}
 							sx={{
 								width: 56,
 								height: 56,

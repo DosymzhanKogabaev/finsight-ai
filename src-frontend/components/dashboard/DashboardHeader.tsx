@@ -1,6 +1,6 @@
 import { Avatar, Box, Card, CardContent, MenuItem, Select, Typography, useTheme } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { formatAmount, getInitials } from '../../utils';
+import { formatAmount, getAvatarUrl, getInitials } from '../../utils';
 import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -48,6 +48,7 @@ export const DashboardHeader = ({ totalBalance, selectedMonth, onMonthChange }: 
 			<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
 				<Typography variant="h1">{t('dashboard.title')}</Typography>
 				<Avatar
+					src={getAvatarUrl(currentUser?.avatar_url)}
 					onClick={() => navigate(MainRoutes.ACCOUNT)}
 					sx={{
 						width: 36,
