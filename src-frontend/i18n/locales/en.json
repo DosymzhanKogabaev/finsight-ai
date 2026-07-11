@@ -20,7 +20,8 @@
 		"profile": "Profile",
 		"logout": "Logout",
 		"login": "Login",
-		"register": "Register"
+		"register": "Register",
+		"comingSoon": "Coming soon"
 	},
 	"auth": {
 		"email": "Email",
@@ -189,7 +190,13 @@
 		"tokensUsed": "{{used}} / {{quota}} used",
 		"resetsOn": "Resets {{date}}",
 		"oneTimeQuota": "One-time quota",
-		"upgradeButton": "Upgrade to Pro",
-		"upgradeComingSoon": "Coming soon"
+		"upgradeButton": "Upgrade to Pro"
+	},
+	"account": {
+		"title": "Account",
+		"editProfile": "Edit Profile",
+		"settings": "Settings",
+		"subscription": "Subscription",
+		"help": "Help"
 	}
 }

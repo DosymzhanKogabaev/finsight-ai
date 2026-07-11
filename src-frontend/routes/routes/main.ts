@@ -9,4 +9,5 @@ export enum MainRoutes {
 	ANALYTICS = '/analytics',
 	CATEGORIES = '/categories',
 	PROFILE = '/profile',
+	ACCOUNT = '/account',
 }

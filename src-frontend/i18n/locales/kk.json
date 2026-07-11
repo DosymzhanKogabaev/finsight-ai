@@ -20,7 +20,8 @@
 		"profile": "Профиль",
 		"logout": "Шығу",
 		"login": "Кіру",
-		"register": "Тіркелу"
+		"register": "Тіркелу",
+		"comingSoon": "Жақында қолжетімді болады"
 	},
 	"auth": {
 		"email": "Электрондық пошта",
@@ -189,7 +190,13 @@
 		"tokensUsed": "{{used}} / {{quota}} пайдаланылды",
 		"resetsOn": "{{date}} жаңарады",
 		"oneTimeQuota": "Бір реттік лимит",
-		"upgradeButton": "Pro-ға көшу",
-		"upgradeComingSoon": "Жақында қолжетімді болады"
+		"upgradeButton": "Pro-ға көшу"
+	},
+	"account": {
+		"title": "Аккаунт",
+		"editProfile": "Профильді өңдеу",
+		"settings": "Баптаулар",
+		"subscription": "Жазылым",
+		"help": "Көмек"
 	}
 }

@@ -20,7 +20,8 @@
 		"profile": "Профиль",
 		"logout": "Выйти",
 		"login": "Войти",
-		"register": "Регистрация"
+		"register": "Регистрация",
+		"comingSoon": "Скоро будет доступно"
 	},
 	"auth": {
 		"email": "Электронная почта",
@@ -189,7 +190,13 @@
 		"tokensUsed": "{{used}} / {{quota}} использовано",
 		"resetsOn": "Обновится {{date}}",
 		"oneTimeQuota": "Единоразовый лимит",
-		"upgradeButton": "Перейти на Pro",
-		"upgradeComingSoon": "Скоро будет доступно"
+		"upgradeButton": "Перейти на Pro"
+	},
+	"account": {
+		"title": "Аккаунт",
+		"editProfile": "Редактировать профиль",
+		"settings": "Настройки",
+		"subscription": "Подписка",
+		"help": "Помощь"
 	}
 }

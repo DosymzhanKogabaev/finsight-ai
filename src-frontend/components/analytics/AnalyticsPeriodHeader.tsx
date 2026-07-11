@@ -78,7 +78,7 @@ export const AnalyticsPeriodHeader = ({ dateRange, onDateRangeChange, onAnalyze,
 								{!isPro && (
 									// Stub entry point for FIN-65 (Upgrade to Pro page) — not wired to a
 									// destination yet, just signals the CTA will exist once that's built.
-									<Tooltip title={t('analytics.upgradeComingSoon')}>
+									<Tooltip title={t('common.comingSoon')}>
 										<Button size="small" sx={{ minWidth: 'auto', p: 0 }}>
 											{t('analytics.upgradeButton')}
 										</Button>

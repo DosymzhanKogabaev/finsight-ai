@@ -1,3 +1,4 @@
+export * from './Account';
 export * from './Analytics';
 export * from './SignIn';
 export * from './SignUp';

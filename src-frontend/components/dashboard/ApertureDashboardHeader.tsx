@@ -3,9 +3,11 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { Avatar, Box, Card, CardContent, IconButton, Typography, useTheme } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
-import { formatAmount } from '../../utils';
+import { useNavigate } from 'react-router-dom';
+import { formatAmount, getInitials } from '../../utils';
 import { useAppSelector } from '../../redux/hooks';
 import { selectCurrentUser } from '../../redux/slices/user/userSlice';
+import { MainRoutes } from '../../routes/routes';
 
 interface ApertureDashboardHeaderProps {
 	totalBalance: number;
@@ -14,16 +16,6 @@ interface ApertureDashboardHeaderProps {
 	selectedMonth: string;
 	onMonthChange: (month: string) => void;
 }
-
-const getInitials = (fullName: string | undefined) => {
-	if (!fullName) return '?';
-	const parts = fullName.trim().split(/\s+/);
-	const initials = parts
-		.slice(0, 2)
-		.map((part) => part[0]?.toUpperCase())
-		.join('');
-	return initials || '?';
-};
 
 const shiftMonth = (monthValue: string, delta: number) => {
 	const [year, month] = monthValue.split('-').map(Number);
@@ -56,6 +48,7 @@ export const ApertureDashboardHeader = ({
 }: ApertureDashboardHeaderProps) => {
 	const { t } = useTranslation();
 	const theme = useTheme();
+	const navigate = useNavigate();
 	const currentUser = useAppSelector(selectCurrentUser);
 	const isAtCurrentMonth = selectedMonth >= getCurrentMonthValue();
 
@@ -63,7 +56,16 @@ export const ApertureDashboardHeader = ({
 		<Box sx={{ mb: 2 }}>
 			<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
 				<Typography variant="h1">FinSight AI</Typography>
-				<Avatar sx={{ width: 36, height: 36, bgcolor: alpha(theme.palette.primary.main, 0.15), color: 'primary.main' }}>
+				<Avatar
+					onClick={() => navigate(MainRoutes.ACCOUNT)}
+					sx={{
+						width: 36,
+						height: 36,
+						bgcolor: alpha(theme.palette.primary.main, 0.15),
+						color: 'primary.main',
+						cursor: 'pointer',
+					}}
+				>
 					<Typography variant="body2" sx={{ fontWeight: 700 }}>
 						{getInitials(currentUser?.full_name)}
 					</Typography>
