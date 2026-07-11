@@ -187,6 +187,8 @@
 		"noHistory": "No past analyses yet.",
 		"aiCreditsLabel": "AI Insights",
 		"tokensUsed": "{{used}} / {{quota}} used",
-		"resetsOn": "Resets {{date}}"
+		"resetsOn": "Resets {{date}}",
+		"upgradeButton": "Upgrade to Pro",
+		"upgradeComingSoon": "Coming soon"
 	}
 }

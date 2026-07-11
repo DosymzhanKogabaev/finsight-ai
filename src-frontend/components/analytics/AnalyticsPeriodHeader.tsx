@@ -1,4 +1,4 @@
-import { Box, Button, Card, CardContent, LinearProgress, Typography, useTheme } from '@mui/material';
+import { Box, Button, Card, CardContent, LinearProgress, Tooltip, Typography, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { resolveQuotaTokens } from '@/shared';
 import { useAppSelector } from '../../redux/hooks';
@@ -68,11 +68,22 @@ export const AnalyticsPeriodHeader = ({ dateRange, onDateRangeChange, onAnalyze,
 									},
 								}}
 							/>
-							{!periodRolledOver && currentUser.subscription_renew_at != null && (
-								<Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.75 }}>
-									{t('analytics.resetsOn', { date: formatResetDate(currentUser.subscription_renew_at) })}
-								</Typography>
-							)}
+							<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 0.75 }}>
+								{!periodRolledOver && currentUser.subscription_renew_at != null && (
+									<Typography variant="caption" color="text.secondary">
+										{t('analytics.resetsOn', { date: formatResetDate(currentUser.subscription_renew_at) })}
+									</Typography>
+								)}
+								{currentUser.subscription_plan !== 'pro' && (
+									// Stub entry point for FIN-65 (Upgrade to Pro page) — not wired to a
+									// destination yet, just signals the CTA will exist once that's built.
+									<Tooltip title={t('analytics.upgradeComingSoon')}>
+										<Button size="small" sx={{ minWidth: 'auto', p: 0 }}>
+											{t('analytics.upgradeButton')}
+										</Button>
+									</Tooltip>
+								)}
+							</Box>
 						</Box>
 					)}
 					<Button variant="contained" fullWidth onClick={onAnalyze} disabled={analyzing}>

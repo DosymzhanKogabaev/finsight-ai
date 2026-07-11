@@ -187,6 +187,8 @@
 		"noHistory": "Пока нет прошлых анализов.",
 		"aiCreditsLabel": "AI-инсайты",
 		"tokensUsed": "{{used}} / {{quota}} использовано",
-		"resetsOn": "Обновится {{date}}"
+		"resetsOn": "Обновится {{date}}",
+		"upgradeButton": "Перейти на Pro",
+		"upgradeComingSoon": "Скоро будет доступно"
 	}
 }

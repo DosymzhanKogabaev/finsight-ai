@@ -187,6 +187,8 @@
 		"noHistory": "Әзірге өткен талдаулар жоқ.",
 		"aiCreditsLabel": "AI-инсайттар",
 		"tokensUsed": "{{used}} / {{quota}} пайдаланылды",
-		"resetsOn": "{{date}} жаңарады"
+		"resetsOn": "{{date}} жаңарады",
+		"upgradeButton": "Pro-ға көшу",
+		"upgradeComingSoon": "Жақында қолжетімді болады"
 	}
 }
