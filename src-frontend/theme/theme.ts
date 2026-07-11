@@ -11,12 +11,14 @@ declare module '@mui/material/styles' {
 	interface Theme {
 		custom: {
 			gradientGlow?: SxProps<Theme>;
+			gradientAccent?: string;
 			tintedAvatars: boolean;
 		};
 	}
 	interface ThemeOptions {
 		custom?: {
 			gradientGlow?: SxProps<Theme>;
+			gradientAccent?: string;
 			tintedAvatars?: boolean;
 		};
 	}
@@ -123,6 +125,7 @@ export const createTheme = (mode: ThemeMode) => {
 			},
 			custom: {
 				gradientGlow: undefined,
+				gradientAccent: undefined,
 				tintedAvatars: false,
 			},
 			components: {

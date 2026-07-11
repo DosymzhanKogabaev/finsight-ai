@@ -12,6 +12,11 @@ export const createApertureTheme = (mode: ThemeMode) => {
 	const primaryDark = mode === 'dark' ? '#2563EB' : '#1E40AF';
 	const secondaryMain = '#6366F1';
 	const secondaryDark = '#4F46E5';
+	// Primary and secondary sit close in hue (blue vs. indigo) — too close to
+	// read as a gradient. This accent is the deliberately-purple stop used for
+	// the "AI glow" gradient (cards, progress bars) so it reads as a visible
+	// two-tone effect instead of a flat blend.
+	const gradientAccent = '#8B5CF6';
 
 	return responsiveFontSizes(
 		createMuiTheme({
@@ -96,11 +101,11 @@ export const createApertureTheme = (mode: ThemeMode) => {
 			},
 			custom: {
 				gradientGlow: {
-					backgroundImage: (theme) =>
-						`linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
+					backgroundImage: (theme) => `linear-gradient(135deg, ${theme.palette.primary.main}, ${gradientAccent})`,
 					color: '#FFFFFF',
 					border: 'none',
 				},
+				gradientAccent,
 				tintedAvatars: true,
 			},
 			components: {
