@@ -10,6 +10,12 @@ import { and, eq, isNull } from 'drizzle-orm';
  * from the analyze endpoint — so the reset isn't gated behind the user happening to
  * request an analysis; any fetch of the user (e.g. the /me endpoint on app load) keeps
  * it current.
+ *
+ * This reset is unconditional on time alone — there's no billing yet, so it can't check
+ * whether a charge actually succeeded. Once a cron exists that bills the card on
+ * subscription_renew_at, this needs to be reconciled with that: as written, a user could
+ * open the app right after their renewal date, get a free lazy reset here, and keep the
+ * fresh quota even if the subsequent charge attempt fails.
  */
 async function refreshProQuotaIfRolledOver(env: Env, user: User): Promise<User> {
 	if (user.subscription_plan !== 'pro') {
