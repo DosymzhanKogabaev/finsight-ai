@@ -1,12 +1,11 @@
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { Avatar, Box, Card, CardContent, IconButton, Typography, useTheme } from '@mui/material';
+import { Box, Card, CardContent, IconButton, Typography, useTheme } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { formatAmount, getAvatarUrl, getInitials } from '../../utils';
-import { useAppSelector } from '../../redux/hooks';
-import { selectCurrentUser } from '../../redux/slices/user/userSlice';
+import { formatAmount, formatMonthYear } from '../../utils';
+import { UserAvatar } from '../common/UserAvatar';
 import { MainRoutes } from '../../routes/routes';
 
 interface ApertureDashboardHeaderProps {
@@ -25,8 +24,7 @@ const shiftMonth = (monthValue: string, delta: number) => {
 
 const formatMonthLabel = (monthValue: string) => {
 	const [year, month] = monthValue.split('-').map(Number);
-	const date = new Date(year, month - 1, 1);
-	return date.toLocaleDateString('en', { month: 'long', year: 'numeric' });
+	return formatMonthYear(new Date(year, month - 1, 1));
 };
 
 const getCurrentMonthValue = () => {
@@ -49,28 +47,13 @@ export const ApertureDashboardHeader = ({
 	const { t } = useTranslation();
 	const theme = useTheme();
 	const navigate = useNavigate();
-	const currentUser = useAppSelector(selectCurrentUser);
 	const isAtCurrentMonth = selectedMonth >= getCurrentMonthValue();
 
 	return (
 		<Box sx={{ mb: 2 }}>
 			<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
 				<Typography variant="h1">FinSight AI</Typography>
-				<Avatar
-					src={getAvatarUrl(currentUser?.avatar_url)}
-					onClick={() => navigate(MainRoutes.ACCOUNT)}
-					sx={{
-						width: 36,
-						height: 36,
-						bgcolor: alpha(theme.palette.primary.main, 0.15),
-						color: 'primary.main',
-						cursor: 'pointer',
-					}}
-				>
-					<Typography variant="body2" sx={{ fontWeight: 700 }}>
-						{getInitials(currentUser?.full_name)}
-					</Typography>
-				</Avatar>
+				<UserAvatar size={56} onClick={() => navigate(MainRoutes.ACCOUNT)} />
 			</Box>
 
 			<Card elevation={2}>

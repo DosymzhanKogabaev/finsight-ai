@@ -1,20 +1,6 @@
 import CameraAltOutlinedIcon from '@mui/icons-material/CameraAltOutlined';
 import CloseIcon from '@mui/icons-material/Close';
-import {
-	Alert,
-	Avatar,
-	Box,
-	Button,
-	CircularProgress,
-	Dialog,
-	DialogActions,
-	DialogContent,
-	Divider,
-	IconButton,
-	TextField,
-	Typography,
-} from '@mui/material';
-import { alpha, useTheme } from '@mui/material/styles';
+import { Alert, Box, Button, CircularProgress, Dialog, DialogContent, Divider, IconButton, TextField, Typography } from '@mui/material';
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTheme as useAppTheme } from '../../providers/ThemeProvider';
@@ -22,9 +8,11 @@ import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { updateProfile, uploadAvatar } from '../../redux/slices/user/asyncReducers';
 import { selectCurrentUser, selectUpdateProfileInfo, selectUploadAvatarInfo } from '../../redux/slices/user/userSlice';
 import { FetchState } from '../../redux/types';
-import { getAvatarUrl, getErrorMessage, getInitials, validateFullName } from '../../utils';
+import { getErrorMessage, validateFullName } from '../../utils';
 import { ApertureDialogHeader } from '../common/ApertureDialogHeader';
 import { ApertureFieldLabel } from '../common/ApertureFieldLabel';
+import { ModalFooter } from '../common/ModalFooter';
+import { UserAvatar } from '../common/UserAvatar';
 
 interface EditProfileModalProps {
 	open: boolean;
@@ -33,7 +21,6 @@ interface EditProfileModalProps {
 
 export const EditProfileModal = ({ open, onClose }: EditProfileModalProps) => {
 	const { t } = useTranslation();
-	const theme = useTheme();
 	const { skin } = useAppTheme();
 	const isAperture = skin === 'aperture';
 	const dispatch = useAppDispatch();
@@ -121,19 +108,7 @@ export const EditProfileModal = ({ open, onClose }: EditProfileModalProps) => {
 
 				<Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 3 }}>
 					<Box sx={{ position: 'relative' }}>
-						<Avatar
-							src={getAvatarUrl(currentUser?.avatar_url)}
-							sx={{
-								width: 96,
-								height: 96,
-								bgcolor: theme.custom?.tintedAvatars ? alpha(theme.palette.primary.main, 0.15) : 'primary.main',
-								color: theme.custom?.tintedAvatars ? 'primary.main' : '#fff',
-							}}
-						>
-							<Typography variant="h4" sx={{ fontWeight: 700 }}>
-								{getInitials(currentUser?.full_name)}
-							</Typography>
-						</Avatar>
+						<UserAvatar size={96} />
 						<IconButton
 							onClick={() => fileInputRef.current?.click()}
 							disabled={isUploadingAvatar}
@@ -174,34 +149,14 @@ export const EditProfileModal = ({ open, onClose }: EditProfileModalProps) => {
 				/>
 			</DialogContent>
 
-			<DialogActions sx={isAperture ? { px: 3, pb: 3 } : { px: 3, pb: 3, gap: 1 }}>
-				{isAperture ? (
-					<Button
-						fullWidth
-						variant="contained"
-						onClick={handleSave}
-						disabled={isSaving}
-						startIcon={isSaving ? <CircularProgress size={16} color="inherit" /> : undefined}
-						sx={{ py: 1.5 }}
-					>
-						{t('profile.saveChanges')}
-					</Button>
-				) : (
-					<>
-						<Button variant="outlined" onClick={onClose} disabled={isSaving}>
-							{t('common.cancel')}
-						</Button>
-						<Button
-							variant="contained"
-							onClick={handleSave}
-							disabled={isSaving}
-							startIcon={isSaving ? <CircularProgress size={16} color="inherit" /> : undefined}
-						>
-							{t('profile.saveChanges')}
-						</Button>
-					</>
-				)}
-			</DialogActions>
+			<ModalFooter
+				isAperture={isAperture}
+				onClose={onClose}
+				primaryLabel={t('profile.saveChanges')}
+				classicPrimaryLabel={t('profile.saveChanges')}
+				onPrimary={handleSave}
+				primaryLoading={isSaving}
+			/>
 		</Dialog>
 	);
 };

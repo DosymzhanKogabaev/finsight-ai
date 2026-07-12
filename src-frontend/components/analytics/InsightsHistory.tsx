@@ -1,15 +1,12 @@
 import { Box, Card, CardContent, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { InsightAnalysisResponse } from '@/shared';
+import { formatShortDate } from '../../utils';
 
 interface InsightsHistoryProps {
 	history: InsightAnalysisResponse[];
 	onSelect: (analysis: InsightAnalysisResponse) => void;
 }
-
-const formatDate = (unixSeconds: number): string => {
-	return new Date(unixSeconds * 1000).toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' });
-};
 
 export const InsightsHistory = ({ history, onSelect }: InsightsHistoryProps) => {
 	const { t } = useTranslation();
@@ -50,7 +47,7 @@ export const InsightsHistory = ({ history, onSelect }: InsightsHistoryProps) => 
 									{analysis.period.label}
 								</Typography>
 								<Typography variant="caption" color="text.secondary">
-									{formatDate(analysis.created_at)}
+									{formatShortDate(analysis.created_at)}
 								</Typography>
 							</Box>
 							<Typography

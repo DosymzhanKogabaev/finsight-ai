@@ -2,17 +2,13 @@ import AddIcon from '@mui/icons-material/Add';
 import { alpha, Avatar, Box, Button, Card, CardContent, LinearProgress, Typography, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { GoalResponse } from '@/shared';
-import { formatAmount, getCategoryIconComponent } from '../../utils';
+import { formatAmount, formatMonthYear, getCategoryIconComponent } from '../../utils';
 
 interface GoalCardProps {
 	goal: GoalResponse;
 	onClick?: () => void;
 	onContribute?: () => void;
 }
-
-const formatTargetDate = (unixSeconds: number) => {
-	return new Date(unixSeconds * 1000).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-};
 
 export const GoalCard = ({ goal, onClick, onContribute }: GoalCardProps) => {
 	const { t } = useTranslation();
@@ -40,7 +36,7 @@ export const GoalCard = ({ goal, onClick, onContribute }: GoalCardProps) => {
 							{goal.category.name}
 						</Typography>
 						<Typography variant="body2" color="text.secondary">
-							{goal.target_date ? formatTargetDate(goal.target_date) : t('goals.noTargetDate')}
+							{goal.target_date ? formatMonthYear(goal.target_date, 'short') : t('goals.noTargetDate')}
 						</Typography>
 					</Box>
 				</Box>

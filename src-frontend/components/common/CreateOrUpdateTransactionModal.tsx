@@ -1,21 +1,6 @@
 import CloseIcon from '@mui/icons-material/Close';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { TransactionResponse } from '@/shared';
-import {
-	Avatar,
-	Box,
-	Button,
-	CircularProgress,
-	Dialog,
-	DialogActions,
-	DialogContent,
-	Divider,
-	IconButton,
-	InputAdornment,
-	TextField,
-	Typography,
-	useTheme,
-} from '@mui/material';
+import { Avatar, Box, Dialog, DialogContent, Divider, IconButton, InputAdornment, TextField, Typography, useTheme } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTheme as useAppTheme } from '../../providers/ThemeProvider';
@@ -36,6 +21,7 @@ import { getCategoryIconComponent } from '../../utils/categoryIcons';
 import { getCurrencySymbol } from '../../utils/currency';
 import { ApertureDialogHeader } from './ApertureDialogHeader';
 import { ApertureFieldLabel } from './ApertureFieldLabel';
+import { ModalFooter } from './ModalFooter';
 import { PillToggleGroup } from './PillToggleGroup';
 
 type TransactionType = 'income' | 'expense' | 'goal_contribution';
@@ -535,89 +521,22 @@ export const CreateOrUpdateTransactionModal = ({
 				)}
 			</DialogContent>
 
-			<DialogActions
-				sx={
-					isAperture
-						? { px: 3, pb: 3, gap: 1, flexDirection: 'column', alignItems: 'stretch' }
-						: {
-								px: 3,
-								pb: 3,
-								gap: 1,
-								justifyContent: isUpdateMode && !confirmDelete ? 'space-between' : 'flex-end',
-							}
-				}
-			>
-				{isUpdateMode && !confirmDelete && !isAperture && (
-					<Button
-						variant="outlined"
-						color="error"
-						startIcon={<DeleteOutlineIcon />}
-						onClick={() => setConfirmDelete(true)}
-						disabled={isSubmitting || isDeleting}
-					>
-						{t('common.delete')}
-					</Button>
-				)}
-
-				{isUpdateMode && confirmDelete && (
-					<Box sx={{ display: 'flex', gap: 1, flex: 1 }}>
-						<Button
-							variant="contained"
-							color="error"
-							onClick={handleDelete}
-							disabled={isDeleting}
-							startIcon={isDeleting ? <CircularProgress size={16} color="inherit" /> : undefined}
-							sx={{ flex: 1 }}
-						>
-							{t('categories.confirmDelete')}
-						</Button>
-						<Button variant="outlined" onClick={() => setConfirmDelete(false)} disabled={isDeleting}>
-							{t('common.cancel')}
-						</Button>
-					</Box>
-				)}
-
-				{!confirmDelete && isAperture && (
-					<>
-						<Button
-							fullWidth
-							variant="contained"
-							onClick={handleSubmit}
-							disabled={isSubmitting || isDeleting}
-							startIcon={isSubmitting ? <CircularProgress size={16} color="inherit" /> : undefined}
-							sx={{ py: 1.5 }}
-						>
-							{modalTitle}
-						</Button>
-						{isUpdateMode && (
-							<Button
-								fullWidth
-								onClick={() => setConfirmDelete(true)}
-								disabled={isSubmitting || isDeleting}
-								sx={{ color: 'error.main', fontWeight: 600 }}
-							>
-								{t('common.delete')}
-							</Button>
-						)}
-					</>
-				)}
-
-				{!confirmDelete && !isAperture && (
-					<Box sx={{ display: 'flex', gap: 1 }}>
-						<Button variant="outlined" onClick={handleClose} disabled={isSubmitting || isDeleting}>
-							{t('common.cancel')}
-						</Button>
-						<Button
-							variant="contained"
-							onClick={handleSubmit}
-							disabled={isSubmitting || isDeleting}
-							startIcon={isSubmitting ? <CircularProgress size={16} color="inherit" /> : undefined}
-						>
-							{t('common.save')}
-						</Button>
-					</Box>
-				)}
-			</DialogActions>
+			<ModalFooter
+				isAperture={isAperture}
+				onClose={handleClose}
+				primaryLabel={modalTitle}
+				onPrimary={handleSubmit}
+				primaryLoading={isSubmitting}
+				deleteConfig={{
+					isEditing: isUpdateMode,
+					confirmDelete,
+					confirmLabel: t('categories.confirmDelete'),
+					isDeleting,
+					onRequestDelete: () => setConfirmDelete(true),
+					onCancelDelete: () => setConfirmDelete(false),
+					onConfirmDelete: handleDelete,
+				}}
+			/>
 		</Dialog>
 	);
 };

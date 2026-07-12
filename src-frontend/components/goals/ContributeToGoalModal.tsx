@@ -1,17 +1,5 @@
 import CloseIcon from '@mui/icons-material/Close';
-import {
-	Box,
-	Button,
-	CircularProgress,
-	Dialog,
-	DialogActions,
-	DialogContent,
-	Divider,
-	IconButton,
-	InputAdornment,
-	TextField,
-	Typography,
-} from '@mui/material';
+import { Box, Dialog, DialogContent, Divider, IconButton, InputAdornment, TextField, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GoalResponse } from '@/shared';
@@ -23,6 +11,7 @@ import { FetchState } from '../../redux/types';
 import { getCurrencySymbol } from '../../utils/currency';
 import { ApertureDialogHeader } from '../common/ApertureDialogHeader';
 import { ApertureFieldLabel } from '../common/ApertureFieldLabel';
+import { ModalFooter } from '../common/ModalFooter';
 
 interface ContributeToGoalModalProps {
 	open: boolean;
@@ -112,34 +101,14 @@ export const ContributeToGoalModal = ({ open, onClose, onContributed, goal }: Co
 				/>
 			</DialogContent>
 
-			<DialogActions sx={{ px: 3, pb: 3, gap: 1, ...(isAperture ? { flexDirection: 'column' } : {}) }}>
-				{isAperture ? (
-					<Button
-						fullWidth
-						variant="contained"
-						onClick={handleSave}
-						disabled={isSaveDisabled}
-						startIcon={isSaving ? <CircularProgress size={16} color="inherit" /> : undefined}
-						sx={{ py: 1.5 }}
-					>
-						{modalTitle}
-					</Button>
-				) : (
-					<>
-						<Button variant="outlined" onClick={onClose} disabled={isSaving}>
-							{t('common.cancel')}
-						</Button>
-						<Button
-							variant="contained"
-							onClick={handleSave}
-							disabled={isSaveDisabled}
-							startIcon={isSaving ? <CircularProgress size={16} color="inherit" /> : undefined}
-						>
-							{t('common.save')}
-						</Button>
-					</>
-				)}
-			</DialogActions>
+			<ModalFooter
+				isAperture={isAperture}
+				onClose={onClose}
+				primaryLabel={modalTitle}
+				onPrimary={handleSave}
+				primaryDisabled={isSaveDisabled}
+				primaryLoading={isSaving}
+			/>
 		</Dialog>
 	);
 };

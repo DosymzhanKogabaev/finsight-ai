@@ -7,6 +7,7 @@ import { MainRoutes } from '../../routes/routes/main';
 import { TransactionCard } from '../common/TransactionCard';
 import { useState } from 'react';
 import { CreateOrUpdateTransactionModal } from '../common/CreateOrUpdateTransactionModal';
+import { formatMonthDay } from '../../utils';
 
 interface RecentTransactionsProps {
 	transactions: TransactionResponse[];
@@ -30,13 +31,6 @@ export const RecentTransactions = ({ transactions, currency, onTransactionSaved 
 	const navigate = useNavigate();
 	const [selectedTransaction, setSelectedTransaction] = useState<TransactionResponse | null>(null);
 	const [isModalOpen, setIsModalOpen] = useState(false);
-
-	const formatDate = (timestamp: number) => {
-		const date = new Date(timestamp * 1000);
-		const month = date.toLocaleDateString('en', { month: 'short' });
-		const day = date.getDate();
-		return `${month} ${day}`;
-	};
 
 	const handleViewAll = () => {
 		navigate(MainRoutes.TRANSACTIONS);
@@ -93,7 +87,7 @@ export const RecentTransactions = ({ transactions, currency, onTransactionSaved 
 								<TransactionCard
 									transaction={transaction}
 									currency={currency}
-									rightLabel={formatDate(transaction.occurred_at)}
+									rightLabel={formatMonthDay(transaction.occurred_at)}
 									listItemProps={{ sx: { px: 0, py: 1.5 } }}
 									onClick={() => handleTransactionClick(transaction)}
 								/>

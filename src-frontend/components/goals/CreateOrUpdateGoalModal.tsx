@@ -1,13 +1,9 @@
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import {
 	Avatar,
 	Box,
-	Button,
-	CircularProgress,
 	Dialog,
-	DialogActions,
 	DialogContent,
 	Divider,
 	InputAdornment,
@@ -29,6 +25,7 @@ import { getAllCategoryIcons } from '../../utils/categoryIcons';
 import { getCurrencySymbol } from '../../utils/currency';
 import { ApertureDialogHeader } from '../common/ApertureDialogHeader';
 import { ApertureFieldLabel } from '../common/ApertureFieldLabel';
+import { ModalFooter } from '../common/ModalFooter';
 
 interface CreateOrUpdateGoalModalProps {
 	open: boolean;
@@ -306,89 +303,23 @@ export const CreateOrUpdateGoalModal = ({ open, onClose, onSaved, goal }: Create
 				</Box>
 			</DialogContent>
 
-			<DialogActions
-				sx={
-					isAperture
-						? { px: 3, pb: 3, gap: 1, flexDirection: 'column', alignItems: 'stretch' }
-						: {
-								px: 3,
-								pb: 3,
-								gap: 1,
-								justifyContent: isEditing && !confirmDelete ? 'space-between' : 'flex-end',
-							}
-				}
-			>
-				{isEditing && !confirmDelete && !isAperture && (
-					<Button
-						variant="outlined"
-						color="error"
-						startIcon={<DeleteOutlineIcon />}
-						onClick={() => setConfirmDelete(true)}
-						disabled={isSaving || isDeleting}
-					>
-						{t('common.delete')}
-					</Button>
-				)}
-
-				{isEditing && confirmDelete && (
-					<Box sx={{ display: 'flex', gap: 1, flex: 1 }}>
-						<Button
-							variant="contained"
-							color="error"
-							onClick={handleDelete}
-							disabled={isDeleting}
-							startIcon={isDeleting ? <CircularProgress size={16} color="inherit" /> : undefined}
-							sx={{ flex: 1 }}
-						>
-							{t('goals.confirmDelete')}
-						</Button>
-						<Button variant="outlined" onClick={() => setConfirmDelete(false)} disabled={isDeleting}>
-							{t('common.cancel')}
-						</Button>
-					</Box>
-				)}
-
-				{!confirmDelete && isAperture && (
-					<>
-						<Button
-							fullWidth
-							variant="contained"
-							onClick={handleSave}
-							disabled={isSaveDisabled}
-							startIcon={isSaving ? <CircularProgress size={16} color="inherit" /> : undefined}
-							sx={{ py: 1.5 }}
-						>
-							{modalTitle}
-						</Button>
-						{isEditing && (
-							<Button
-								fullWidth
-								onClick={() => setConfirmDelete(true)}
-								disabled={isSaving || isDeleting}
-								sx={{ color: 'error.main', fontWeight: 600 }}
-							>
-								{t('common.delete')}
-							</Button>
-						)}
-					</>
-				)}
-
-				{!confirmDelete && !isAperture && (
-					<Box sx={{ display: 'flex', gap: 1 }}>
-						<Button variant="outlined" onClick={onClose} disabled={isSaving || isDeleting}>
-							{t('common.cancel')}
-						</Button>
-						<Button
-							variant="contained"
-							onClick={handleSave}
-							disabled={isSaveDisabled}
-							startIcon={isSaving ? <CircularProgress size={16} color="inherit" /> : undefined}
-						>
-							{t('common.save')}
-						</Button>
-					</Box>
-				)}
-			</DialogActions>
+			<ModalFooter
+				isAperture={isAperture}
+				onClose={onClose}
+				primaryLabel={modalTitle}
+				onPrimary={handleSave}
+				primaryDisabled={isSaveDisabled}
+				primaryLoading={isSaving}
+				deleteConfig={{
+					isEditing,
+					confirmDelete,
+					confirmLabel: t('goals.confirmDelete'),
+					isDeleting,
+					onRequestDelete: () => setConfirmDelete(true),
+					onCancelDelete: () => setConfirmDelete(false),
+					onConfirmDelete: handleDelete,
+				}}
+			/>
 		</Dialog>
 	);
 };

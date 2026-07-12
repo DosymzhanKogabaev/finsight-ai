@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { resolveQuotaTokens } from '@/shared';
 import { useAppSelector } from '../../redux/hooks';
 import { selectCurrentUser } from '../../redux/slices/user/userSlice';
+import { formatShortDate } from '../../utils';
 import { DateRange, DateRangePicker } from '../common/DateRangePicker';
 
 interface AnalyticsPeriodHeaderProps {
@@ -11,10 +12,6 @@ interface AnalyticsPeriodHeaderProps {
 	onAnalyze: () => void;
 	analyzing: boolean;
 }
-
-const formatResetDate = (unixSeconds: number) => {
-	return new Date(unixSeconds * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-};
 
 export const AnalyticsPeriodHeader = ({ dateRange, onDateRangeChange, onAnalyze, analyzing }: AnalyticsPeriodHeaderProps) => {
 	const { t } = useTranslation();
@@ -70,7 +67,7 @@ export const AnalyticsPeriodHeader = ({ dateRange, onDateRangeChange, onAnalyze,
 							<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 0.75 }}>
 								<Typography variant="caption" color="text.secondary">
 									{isPro && currentUser.subscription_renew_at != null
-										? t('analytics.resetsOn', { date: formatResetDate(currentUser.subscription_renew_at) })
+										? t('analytics.resetsOn', { date: formatShortDate(currentUser.subscription_renew_at) })
 										: !isPro
 											? t('analytics.oneTimeQuota')
 											: null}
