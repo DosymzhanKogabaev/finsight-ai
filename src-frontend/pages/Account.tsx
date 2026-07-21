@@ -54,17 +54,25 @@ export const Account = () => {
 			</Card>
 
 			<Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 3 }}>
-				<MenuRow icon={<SettingsOutlinedIcon />} iconColor={theme.palette.primary.main} onClick={() => {}} comingSoon>
+				<MenuRow
+					icon={<SettingsOutlinedIcon />}
+					iconColor={theme.palette.primary.main}
+					onClick={() => navigate(MainRoutes.SETTINGS)}
+				>
 					<Typography variant="body1" sx={{ fontWeight: 600 }}>
 						{t('account.settings')}
 					</Typography>
 				</MenuRow>
-				<MenuRow icon={<WorkspacePremiumOutlinedIcon />} iconColor={theme.palette.warning.main} onClick={() => {}} comingSoon>
+				<MenuRow
+					icon={<WorkspacePremiumOutlinedIcon />}
+					iconColor={theme.palette.warning.main}
+					onClick={() => navigate(MainRoutes.UPGRADE)}
+				>
 					<Typography variant="body1" sx={{ fontWeight: 600 }}>
 						{t('account.subscription')}
 					</Typography>
 				</MenuRow>
-				<MenuRow icon={<HelpOutlineOutlinedIcon />} iconColor={theme.palette.secondary.main} onClick={() => {}} comingSoon>
+				<MenuRow icon={<HelpOutlineOutlinedIcon />} iconColor={theme.palette.secondary.main} onClick={() => navigate(MainRoutes.HELP)}>
 					<Typography variant="body1" sx={{ fontWeight: 600 }}>
 						{t('account.help')}
 					</Typography>

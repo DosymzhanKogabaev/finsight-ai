@@ -8,7 +8,10 @@ import { z } from 'zod';
 const REQUEST_BODY_SCHEMA = z.object({
 	category_id: z.number().int().positive().optional(),
 	amount: z.number().int().positive().optional(),
-	currency: z.string().optional().default('KZT'),
+	// No default here — the frontend never sends this field on edit (currency
+	// isn't an editable field in that form), and defaulting it to 'KZT' would
+	// silently overwrite an existing transaction's real currency on every edit.
+	currency: z.string().optional(),
 	title: z.string().optional(),
 	description: z.string().optional(),
 	occurred_at: z.number().int().positive().optional(),

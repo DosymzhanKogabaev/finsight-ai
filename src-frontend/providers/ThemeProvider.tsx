@@ -10,6 +10,7 @@ export type ThemeSkin = 'classic' | 'aperture';
 interface ThemeContextType {
 	mode: PaletteMode;
 	toggleTheme: () => void;
+	setMode: (mode: PaletteMode) => void;
 	skin: ThemeSkin;
 	setSkin: (skin: ThemeSkin) => void;
 }
@@ -82,7 +83,7 @@ export const ThemeProvider: React.FC<{
 	children: React.ReactNode;
 }> = ({ children }) => {
 	// Initialize with stored theme or system preference
-	const [mode, setMode] = useState<PaletteMode>(() => {
+	const [mode, setModeState] = useState<PaletteMode>(() => {
 		const storedTheme = getStoredTheme();
 		if (storedTheme) return storedTheme;
 
@@ -94,9 +95,12 @@ export const ThemeProvider: React.FC<{
 		const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
 		const handleSystemThemeChange = (e: MediaQueryListEvent) => {
-			// Only change theme if user hasn't explicitly set a preference
+			// Only change theme if user hasn't explicitly set a preference.
+			// Uses the raw state setter (not the persisting setMode below) so this
+			// stays a live, un-pinned reflection of the OS setting rather than
+			// locking in a "preference" the user never actually chose.
 			if (!getStoredTheme()) {
-				setMode(e.matches ? 'dark' : 'light');
+				setModeState(e.matches ? 'dark' : 'light');
 			}
 		};
 
@@ -130,12 +134,17 @@ export const ThemeProvider: React.FC<{
 	}, []);
 
 	const toggleTheme = () => {
-		setMode((prevMode) => {
+		setModeState((prevMode) => {
 			const newMode = prevMode === 'light' ? 'dark' : 'light';
 			saveTheme(newMode);
 
 			return newMode;
 		});
+	};
+
+	const setMode = (newMode: PaletteMode) => {
+		setModeState(newMode);
+		saveTheme(newMode);
 	};
 
 	const [skin, setSkinState] = useState<ThemeSkin>(getStoredSkin);
@@ -145,7 +154,7 @@ export const ThemeProvider: React.FC<{
 		saveSkin(newSkin);
 	};
 
-	return <ThemeContext.Provider value={{ mode, toggleTheme, skin, setSkin }}>{children}</ThemeContext.Provider>;
+	return <ThemeContext.Provider value={{ mode, toggleTheme, setMode, skin, setSkin }}>{children}</ThemeContext.Provider>;
 };
 
 export const useTheme = () => {

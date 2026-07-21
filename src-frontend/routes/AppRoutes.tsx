@@ -1,5 +1,19 @@
 import { Route, Routes } from 'react-router-dom';
-import { Account, Analytics, Categories, Dashboard, Goals, Home, Profile, SignIn, SignUp, Transactions } from '../pages';
+import {
+	Account,
+	Analytics,
+	Categories,
+	Dashboard,
+	Goals,
+	Help,
+	Home,
+	Profile,
+	Settings,
+	SignIn,
+	SignUp,
+	Subscription,
+	Transactions,
+} from '../pages';
 import { GuestRoute, ProtectedRoute } from '../wrappers';
 import { AuthRoutes, MainRoutes } from './routes';
 
@@ -76,6 +90,30 @@ export const AppRoutes = () => {
 				element={
 					<ProtectedRoute>
 						<Account />
+					</ProtectedRoute>
+				}
+			/>
+			<Route
+				path={MainRoutes.SETTINGS}
+				element={
+					<ProtectedRoute>
+						<Settings />
+					</ProtectedRoute>
+				}
+			/>
+			<Route
+				path={MainRoutes.UPGRADE}
+				element={
+					<ProtectedRoute>
+						<Subscription />
+					</ProtectedRoute>
+				}
+			/>
+			<Route
+				path={MainRoutes.HELP}
+				element={
+					<ProtectedRoute>
+						<Help />
 					</ProtectedRoute>
 				}
 			/>

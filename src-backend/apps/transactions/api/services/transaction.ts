@@ -7,6 +7,7 @@ import {
 	UpdateTransactionRequest,
 } from '@/shared';
 import { AppLanguage, BadRequestException, resolveCategoryName } from '@/src-backend/apps/common';
+import { getUserById } from '@/src-backend/apps/auth/api/services/user';
 import {
 	CategoryNotFoundException,
 	TransactionNotFoundException,
@@ -23,7 +24,11 @@ export async function createTransaction(
 
 	// Single query: INSERT with validation using INSERT ... SELECT WHERE EXISTS
 	// This validates the category exists and is accessible, then inserts the transaction
-	const currency = transactionData.currency || 'KZT';
+	let currency = transactionData.currency;
+	if (!currency) {
+		const user = await getUserById(env, userId);
+		currency = user?.currency || 'KZT';
+	}
 	const description = transactionData.description || null;
 
 	const result = await d1Client

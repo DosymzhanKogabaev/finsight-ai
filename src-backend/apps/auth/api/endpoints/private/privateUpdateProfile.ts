@@ -7,6 +7,9 @@ import { z } from 'zod';
 
 const REQUEST_BODY_SCHEMA = z.object({
 	full_name: z.string().min(1).optional(),
+	currency: z.string().optional(),
+	email_notifications_enabled: z.boolean().optional(),
+	push_notifications_enabled: z.boolean().optional(),
 }) satisfies z.ZodType<UpdateProfileRequest>;
 
 const RESPONSE_SCHEMA = z.object({
@@ -20,6 +23,8 @@ const RESPONSE_SCHEMA = z.object({
 	subscription_status: z.string(),
 	subscription_renew_at: z.number().nullable(),
 	ai_usage_tokens: z.number(),
+	email_notifications_enabled: z.boolean(),
+	push_notifications_enabled: z.boolean(),
 	created_at: z.date(),
 	updated_at: z.date(),
 }) satisfies z.ZodType<UserMeResponse>;
@@ -51,9 +56,14 @@ export class PrivateUpdateProfileAPI extends OpenAPIRoute {
 			}
 
 			const data = await this.getValidatedData<typeof this.schema>();
-			const { full_name } = data.body;
+			const { full_name, currency, email_notifications_enabled, push_notifications_enabled } = data.body;
 
-			const updatedUser = await updateUserProfile(env, userId, { full_name });
+			const updatedUser = await updateUserProfile(env, userId, {
+				full_name,
+				currency,
+				email_notifications_enabled,
+				push_notifications_enabled,
+			});
 
 			const response = {
 				id: updatedUser.id,
@@ -66,6 +76,8 @@ export class PrivateUpdateProfileAPI extends OpenAPIRoute {
 				subscription_status: updatedUser.subscription_status,
 				subscription_renew_at: updatedUser.subscription_renew_at,
 				ai_usage_tokens: updatedUser.ai_usage_tokens,
+				email_notifications_enabled: updatedUser.email_notifications_enabled === 1,
+				push_notifications_enabled: updatedUser.push_notifications_enabled === 1,
 				created_at: updatedUser.created_at,
 				updated_at: updatedUser.updated_at,
 			};

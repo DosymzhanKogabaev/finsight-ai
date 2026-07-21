@@ -14,6 +14,8 @@ export const userSchema = sqliteTable('users', {
 	subscription_status: text('subscription_status').notNull().default('active'),
 	subscription_renew_at: integer('subscription_renew_at').default(sql`NULL`),
 	ai_usage_tokens: integer('ai_usage_tokens').notNull().default(0),
+	email_notifications_enabled: integer('email_notifications_enabled').notNull().default(1),
+	push_notifications_enabled: integer('push_notifications_enabled').notNull().default(0),
 	created_at: integer('created_at', { mode: 'timestamp' })
 		.notNull()
 		.default(sql`(unixepoch())`),

@@ -1,8 +1,10 @@
-import { Box, Button, Card, CardContent, LinearProgress, Tooltip, Typography, useTheme } from '@mui/material';
+import { Box, Button, Card, CardContent, LinearProgress, Typography, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { resolveQuotaTokens } from '@/shared';
 import { useAppSelector } from '../../redux/hooks';
 import { selectCurrentUser } from '../../redux/slices/user/userSlice';
+import { MainRoutes } from '../../routes/routes';
 import { formatShortDate } from '../../utils';
 import { DateRange, DateRangePicker } from '../common/DateRangePicker';
 
@@ -16,6 +18,7 @@ interface AnalyticsPeriodHeaderProps {
 export const AnalyticsPeriodHeader = ({ dateRange, onDateRangeChange, onAnalyze, analyzing }: AnalyticsPeriodHeaderProps) => {
 	const { t } = useTranslation();
 	const theme = useTheme();
+	const navigate = useNavigate();
 	const currentUser = useAppSelector(selectCurrentUser);
 
 	// Free is a one-time lifetime allowance with no renewal. Pro's quota is meant to renew
@@ -73,13 +76,9 @@ export const AnalyticsPeriodHeader = ({ dateRange, onDateRangeChange, onAnalyze,
 											: null}
 								</Typography>
 								{!isPro && (
-									// Stub entry point for FIN-65 (Upgrade to Pro page) — not wired to a
-									// destination yet, just signals the CTA will exist once that's built.
-									<Tooltip title={t('common.comingSoon')}>
-										<Button size="small" sx={{ minWidth: 'auto', p: 0 }}>
-											{t('analytics.upgradeButton')}
-										</Button>
-									</Tooltip>
+									<Button size="small" sx={{ minWidth: 'auto', p: 0 }} onClick={() => navigate(MainRoutes.UPGRADE)}>
+										{t('analytics.upgradeButton')}
+									</Button>
 								)}
 							</Box>
 						</Box>

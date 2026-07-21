@@ -10,4 +10,7 @@ export enum MainRoutes {
 	CATEGORIES = '/categories',
 	PROFILE = '/profile',
 	ACCOUNT = '/account',
+	SETTINGS = '/settings',
+	UPGRADE = '/upgrade',
+	HELP = '/help',
 }

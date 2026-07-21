@@ -8,7 +8,9 @@ import { z } from 'zod';
 const REQUEST_BODY_SCHEMA = z.object({
 	category_id: z.number().int().positive(),
 	amount: z.number().int().positive(),
-	currency: z.string().optional().default('KZT'),
+	// No default here — omitted means "use the user's own currency preference",
+	// resolved server-side in createTransaction(), not a hardcoded fallback.
+	currency: z.string().optional(),
 	title: z.string().min(1).max(60),
 	description: z.string().optional(),
 	occurred_at: z.number().int().positive().optional(),

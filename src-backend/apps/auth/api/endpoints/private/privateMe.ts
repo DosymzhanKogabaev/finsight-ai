@@ -16,6 +16,8 @@ const RESPONSE_SCHEMA = z.object({
 	subscription_status: z.string(),
 	subscription_renew_at: z.number().nullable(),
 	ai_usage_tokens: z.number(),
+	email_notifications_enabled: z.boolean(),
+	push_notifications_enabled: z.boolean(),
 	created_at: z.date(),
 	updated_at: z.date(),
 }) satisfies z.ZodType<UserMeResponse>;
@@ -62,6 +64,8 @@ export class PrivateMeAPI extends OpenAPIRoute {
 				subscription_status: user.subscription_status,
 				subscription_renew_at: user.subscription_renew_at,
 				ai_usage_tokens: user.ai_usage_tokens,
+				email_notifications_enabled: user.email_notifications_enabled === 1,
+				push_notifications_enabled: user.push_notifications_enabled === 1,
 				created_at: user.created_at,
 				updated_at: user.updated_at,
 			};
