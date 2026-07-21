@@ -1,22 +1,11 @@
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import {
-	Box,
-	Card,
-	CardContent,
-	Divider,
-	IconButton,
-	Menu,
-	MenuItem,
-	Switch,
-	ToggleButton,
-	ToggleButtonGroup,
-	Typography,
-} from '@mui/material';
+import { Box, Card, CardContent, Divider, IconButton, Menu, MenuItem, Switch, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { ThemeSkin, useTheme as useAppTheme } from '../providers/ThemeProvider';
+import { PillToggleGroup } from '../components/common/PillToggleGroup';
+import { useTheme as useAppTheme } from '../providers/ThemeProvider';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { updateProfile } from '../redux/slices/user/asyncReducers';
 import { selectCurrentUser } from '../redux/slices/user/userSlice';
@@ -70,34 +59,32 @@ export const Settings = () => {
 			<Card elevation={2} sx={{ mb: 3 }}>
 				<CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
 					<Box>
-						<Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
+						<Typography variant="body1" sx={{ fontWeight: 700, mb: 1 }}>
 							{t('settings.appSkin')}
 						</Typography>
-						<ToggleButtonGroup
-							fullWidth
+						<PillToggleGroup
+							options={[
+								{ value: 'classic', label: t('settings.classic') },
+								{ value: 'aperture', label: t('settings.aperture') },
+							]}
 							value={skin}
-							exclusive
-							size="small"
-							onChange={(_e, value: ThemeSkin | null) => value && setSkin(value)}
-						>
-							<ToggleButton value="classic">{t('settings.classic')}</ToggleButton>
-							<ToggleButton value="aperture">{t('settings.aperture')}</ToggleButton>
-						</ToggleButtonGroup>
+							onChange={setSkin}
+							fullWidth
+						/>
 					</Box>
 					<Box>
-						<Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
+						<Typography variant="body1" sx={{ fontWeight: 700, mb: 1 }}>
 							{t('settings.appearance')}
 						</Typography>
-						<ToggleButtonGroup
-							fullWidth
+						<PillToggleGroup
+							options={[
+								{ value: 'light', label: t('settings.light') },
+								{ value: 'dark', label: t('settings.dark') },
+							]}
 							value={mode}
-							exclusive
-							size="small"
-							onChange={(_e, value: 'light' | 'dark' | null) => value && setMode(value)}
-						>
-							<ToggleButton value="light">{t('settings.light')}</ToggleButton>
-							<ToggleButton value="dark">{t('settings.dark')}</ToggleButton>
-						</ToggleButtonGroup>
+							onChange={setMode}
+							fullWidth
+						/>
 					</Box>
 				</CardContent>
 			</Card>
@@ -116,7 +103,7 @@ export const Settings = () => {
 							'&:hover': { bgcolor: 'action.hover' },
 						}}
 					>
-						<Typography variant="body1" sx={{ fontWeight: 600 }}>
+						<Typography variant="body1" sx={{ fontWeight: 700 }}>
 							{t('settings.language')}
 						</Typography>
 						<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
@@ -138,7 +125,7 @@ export const Settings = () => {
 							'&:hover': { bgcolor: 'action.hover' },
 						}}
 					>
-						<Typography variant="body1" sx={{ fontWeight: 600 }}>
+						<Typography variant="body1" sx={{ fontWeight: 700 }}>
 							{t('settings.currency')}
 						</Typography>
 						<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
@@ -171,7 +158,7 @@ export const Settings = () => {
 			<Card elevation={2}>
 				<CardContent sx={{ p: 0, '&:last-child': { pb: 0 } }}>
 					<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 2 }}>
-						<Typography variant="body1" sx={{ fontWeight: 600 }}>
+						<Typography variant="body1" sx={{ fontWeight: 700 }}>
 							{t('settings.emailNotifications')}
 						</Typography>
 						<Switch
@@ -181,7 +168,7 @@ export const Settings = () => {
 					</Box>
 					<Divider />
 					<Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 2 }}>
-						<Typography variant="body1" sx={{ fontWeight: 600 }}>
+						<Typography variant="body1" sx={{ fontWeight: 700 }}>
 							{t('settings.pushNotifications')}
 						</Typography>
 						<Switch

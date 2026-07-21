@@ -263,6 +263,36 @@ export const createApertureTheme = (mode: ThemeMode) => {
 						},
 					},
 				},
+				MuiSwitch: {
+					styleOverrides: {
+						root: {
+							width: 44,
+							height: 26,
+							padding: 0,
+						},
+						switchBase: {
+							padding: 2,
+							'&.Mui-checked': {
+								transform: 'translateX(18px)',
+								color: '#FFFFFF',
+								'& + .MuiSwitch-track': {
+									opacity: 1,
+									backgroundColor: primaryMain,
+								},
+							},
+						},
+						thumb: {
+							width: 22,
+							height: 22,
+							boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
+						},
+						track: {
+							borderRadius: 13,
+							opacity: 1,
+							backgroundColor: mode === 'dark' ? '#374151' : '#D1D5DB',
+						},
+					},
+				},
 			},
 		}),
 	);
