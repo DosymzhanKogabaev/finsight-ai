@@ -66,34 +66,59 @@ export const createApertureTheme = (mode: ThemeMode) => {
 				divider: mode === 'dark' ? '#1F2937' : '#E5E7EB',
 			},
 			typography: {
+				// Every variant's weight is bumped +200 over Classic/MUI-default
+				// (capped at 800 — Manrope's heaviest available weight; index.html
+				// only loads 400/500/600/700/800, so anything above 800 would just
+				// silently clamp back down to 800 anyway).
 				fontFamily: ['Manrope', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'].join(','),
 				h1: {
-					fontWeight: 700,
+					fontWeight: 800,
 					fontSize: '2rem',
 				},
 				h2: {
-					fontWeight: 700,
+					fontWeight: 800,
 					fontSize: '1.75rem',
 				},
 				h3: {
-					fontWeight: 600,
+					fontWeight: 800,
 					fontSize: '1.5rem',
 				},
 				h4: {
-					fontWeight: 600,
+					fontWeight: 800,
 					fontSize: '1.25rem',
 				},
 				h5: {
-					fontWeight: 600,
+					fontWeight: 800,
 					fontSize: '1rem',
 				},
 				h6: {
-					fontWeight: 500,
+					fontWeight: 700,
 					fontSize: '0.875rem',
 				},
+				subtitle1: {
+					fontWeight: 600,
+				},
+				subtitle2: {
+					fontWeight: 700,
+				},
+				body1: {
+					fontWeight: 600,
+				},
+				body2: {
+					fontWeight: 600,
+				},
 				body4: {
-					fontWeight: 400,
+					fontWeight: 600,
 					fontSize: '0.75rem',
+				},
+				button: {
+					fontWeight: 700,
+				},
+				caption: {
+					fontWeight: 600,
+				},
+				overline: {
+					fontWeight: 600,
 				},
 			},
 			shape: {
@@ -121,7 +146,7 @@ export const createApertureTheme = (mode: ThemeMode) => {
 					styleOverrides: {
 						root: {
 							textTransform: 'none',
-							fontWeight: 600,
+							fontWeight: 800,
 							borderRadius: 12,
 							boxShadow: 'none',
 							'&:hover': {
@@ -250,7 +275,7 @@ export const createApertureTheme = (mode: ThemeMode) => {
 					styleOverrides: {
 						root: {
 							borderRadius: 999,
-							fontWeight: 500,
+							fontWeight: 700,
 						},
 					},
 				},

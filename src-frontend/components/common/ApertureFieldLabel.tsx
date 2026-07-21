@@ -17,7 +17,6 @@ export const ApertureFieldLabel = ({ children }: ApertureFieldLabelProps) => {
 				display: 'block',
 				textTransform: 'uppercase',
 				letterSpacing: 0.5,
-				fontWeight: 600,
 				color: 'text.secondary',
 				mb: 0.75,
 			}}

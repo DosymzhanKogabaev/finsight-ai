@@ -22,9 +22,7 @@ export const ApertureDialogHeader = ({ title, onClose, closeDisabled, rightActio
 			<IconButton onClick={onClose} disabled={closeDisabled} sx={{ ml: -1 }}>
 				<CloseIcon sx={{ fontSize: 24, color: 'text.secondary' }} />
 			</IconButton>
-			<Typography variant="h4" sx={{ fontWeight: 700 }}>
-				{title}
-			</Typography>
+			<Typography variant="h4">{title}</Typography>
 			{rightAction ? (
 				<Box
 					component="button"
@@ -35,7 +33,7 @@ export const ApertureDialogHeader = ({ title, onClose, closeDisabled, rightActio
 						border: 'none',
 						cursor: rightAction.disabled ? 'default' : 'pointer',
 						color: rightAction.disabled ? 'text.disabled' : 'primary.main',
-						fontWeight: 700,
+						fontWeight: 800,
 						fontSize: '1rem',
 						fontFamily: 'inherit',
 						p: 0,
