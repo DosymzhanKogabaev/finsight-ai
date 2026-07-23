@@ -1,4 +1,5 @@
 import { registerAnalyticsRoutes } from './analytics/urls';
+import { registerArticlesRoutes } from './articles/urls';
 import { registerAuthRoutes } from './auth/urls';
 import { registerCategoriesRoutes } from './categories/urls';
 import { registerGoalsRoutes } from './goals/urls';
@@ -13,4 +14,5 @@ export const registerAppRoutes: RegisterAppRoutes = (router, urlPrefix = null) =
 	registerGoalsRoutes(router, urlPrefix);
 	registerAnalyticsRoutes(router, urlPrefix);
 	registerInsightsRoutes(router, urlPrefix);
+	registerArticlesRoutes(router, urlPrefix);
 };
