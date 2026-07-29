@@ -1,5 +1,6 @@
 export * from './Account';
 export * from './Analytics';
+export * from './ArticleReader';
 export * from './SignIn';
 export * from './SignUp';
 export * from './Categories';
@@ -7,6 +8,7 @@ export * from './Dashboard';
 export * from './Goals';
 export * from './Help';
 export * from './Home';
+export * from './KnowledgeBase';
 export * from './Profile';
 export * from './Settings';
 export * from './Subscription';

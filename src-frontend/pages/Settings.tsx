@@ -3,12 +3,13 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { Box, Card, CardContent, Divider, IconButton, Menu, MenuItem, Switch, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
 import { PillToggleGroup } from '../components/common/PillToggleGroup';
+import { useBackNavigate } from '../hooks/useBackNavigate';
 import { useTheme as useAppTheme } from '../providers/ThemeProvider';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { updateProfile } from '../redux/slices/user/asyncReducers';
 import { selectCurrentUser } from '../redux/slices/user/userSlice';
+import { MainRoutes } from '../routes/routes/main';
 import { CURRENCY_SYMBOLS } from '../utils';
 
 const LANGUAGES = [
@@ -25,7 +26,7 @@ const SectionLabel = ({ children }: { children: React.ReactNode }) => (
 
 export const Settings = () => {
 	const { t, i18n } = useTranslation();
-	const navigate = useNavigate();
+	const handleBack = useBackNavigate(MainRoutes.ACCOUNT);
 	const dispatch = useAppDispatch();
 	const { skin, setSkin, mode, setMode } = useAppTheme();
 	const currentUser = useAppSelector(selectCurrentUser);
@@ -49,7 +50,7 @@ export const Settings = () => {
 	return (
 		<Box sx={{ pb: 2 }}>
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 2 }}>
-				<IconButton onClick={() => navigate(-1)} size="small">
+				<IconButton onClick={handleBack} size="small">
 					<ChevronLeftIcon />
 				</IconButton>
 				<Typography variant="h1">{t('settings.title')}</Typography>

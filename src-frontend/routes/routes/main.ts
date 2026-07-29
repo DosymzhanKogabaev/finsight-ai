@@ -13,4 +13,6 @@ export enum MainRoutes {
 	SETTINGS = '/settings',
 	UPGRADE = '/upgrade',
 	HELP = '/help',
+	KNOWLEDGE_BASE = '/knowledge-base',
+	ARTICLE = '/knowledge-base/:slug',
 }

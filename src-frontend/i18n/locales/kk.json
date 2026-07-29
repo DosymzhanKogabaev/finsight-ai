@@ -193,6 +193,7 @@
 		"editProfile": "Профильді өңдеу",
 		"settings": "Баптаулар",
 		"subscription": "Жазылым",
+		"knowledgeBase": "Білім базасы",
 		"help": "Көмек"
 	},
 	"settings": {
@@ -243,5 +244,28 @@
 		"faq4Question": "Менің қаржылық деректерім қауіпсіз бе?",
 		"faq4Answer": "Деректеріңіз қауіпсіз сақталады және үшінші тараптарға ешқашан берілмейді.",
 		"contactSupport": "Қолдау қызметіне хабарласу"
+	},
+	"knowledgeBase": {
+		"title": "Білім базасы",
+		"all": "Барлығы",
+		"categories": {
+			"budgeting": "Бюджет",
+			"saving": "Жинақтау",
+			"investing": "Инвестиция",
+			"debt": "Қарыз",
+			"credit": "Несие",
+			"taxes": "Салықтар",
+			"other": "Басқа"
+		},
+		"minRead": "{{count}} мин оқу",
+		"proBadge": "PRO",
+		"noArticles": "«{{category}}» санатында мақалалар әлі жоқ",
+		"noArticlesGeneric": "Мақалалар әлі жоқ",
+		"checkBackSoon": "Кейінірек қайта қараңыз",
+		"lockedTitle": "Бұл — Pro мақаласы",
+		"lockedSubtitle": "Осы мақаланы қоса, қаржылық сауаттылық мақалаларының толық кітапханасын ашу үшін Pro-ға көшіңіз.",
+		"upgradeButton": "Pro-ға көшу",
+		"dashboardTeaserTitle": "Қаржылық сауаттылығыңызды дамытыңыз",
+		"seeAll": "Барлығын көру"
 	}
 }

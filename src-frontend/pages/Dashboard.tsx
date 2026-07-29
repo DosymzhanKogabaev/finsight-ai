@@ -1,7 +1,14 @@
 import { Box, useTheme } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ApertureDashboardHeader, DashboardHeader, ExpenseBreakdown, RecentTransactions, SummaryCards } from '../components/dashboard';
+import {
+	ApertureDashboardHeader,
+	DashboardHeader,
+	ExpenseBreakdown,
+	KnowledgeBaseTeaser,
+	RecentTransactions,
+	SummaryCards,
+} from '../components/dashboard';
 import { PageStateHandler } from '../components/common/PageStateHandler';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { getDashboardSummary } from '../redux/slices/dashboard/asyncReducers';
@@ -137,6 +144,9 @@ export const Dashboard = () => {
 						await dispatch(getDashboardSummary(selectedMonth)).unwrap();
 					}}
 				/>
+				<Box sx={{ mt: 2 }}>
+					<KnowledgeBaseTeaser />
+				</Box>
 				<CreateTransactionButton selectedMonth={selectedMonth} />
 			</Box>
 		</PageStateHandler>

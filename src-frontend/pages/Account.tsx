@@ -2,6 +2,7 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
+import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined';
 import { Box, Button, Card, CardContent, IconButton, Typography, useTheme } from '@mui/material';
@@ -9,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { MenuRow } from '../components/common/MenuRow';
 import { UserAvatar } from '../components/common/UserAvatar';
+import { useBackNavigate } from '../hooks/useBackNavigate';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { logout, selectCurrentUser } from '../redux/slices/user/userSlice';
 import { AuthRoutes, MainRoutes } from '../routes/routes';
@@ -17,6 +19,7 @@ export const Account = () => {
 	const { t } = useTranslation();
 	const theme = useTheme();
 	const navigate = useNavigate();
+	const handleBack = useBackNavigate(MainRoutes.DASHBOARD);
 	const dispatch = useAppDispatch();
 	const currentUser = useAppSelector(selectCurrentUser);
 
@@ -28,7 +31,7 @@ export const Account = () => {
 	return (
 		<Box sx={{ pb: 2 }}>
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 2 }}>
-				<IconButton onClick={() => navigate(-1)} size="small">
+				<IconButton onClick={handleBack} size="small">
 					<ChevronLeftIcon />
 				</IconButton>
 				<Typography variant="h1">{t('account.title')}</Typography>
@@ -70,6 +73,15 @@ export const Account = () => {
 				>
 					<Typography variant="body1" sx={{ fontWeight: 600 }}>
 						{t('account.subscription')}
+					</Typography>
+				</MenuRow>
+				<MenuRow
+					icon={<MenuBookOutlinedIcon />}
+					iconColor={theme.palette.success.main}
+					onClick={() => navigate(MainRoutes.KNOWLEDGE_BASE)}
+				>
+					<Typography variant="body1" sx={{ fontWeight: 600 }}>
+						{t('account.knowledgeBase')}
 					</Typography>
 				</MenuRow>
 				<MenuRow icon={<HelpOutlineOutlinedIcon />} iconColor={theme.palette.secondary.main} onClick={() => navigate(MainRoutes.HELP)}>

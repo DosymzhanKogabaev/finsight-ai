@@ -193,6 +193,7 @@
 		"editProfile": "Edit Profile",
 		"settings": "Settings",
 		"subscription": "Subscription",
+		"knowledgeBase": "Knowledge Base",
 		"help": "Help"
 	},
 	"settings": {
@@ -243,5 +244,28 @@
 		"faq4Question": "Is my financial data secure?",
 		"faq4Answer": "Your data is stored securely and is never shared with third parties.",
 		"contactSupport": "Contact Support"
+	},
+	"knowledgeBase": {
+		"title": "Knowledge Base",
+		"all": "All",
+		"categories": {
+			"budgeting": "Budgeting",
+			"saving": "Saving",
+			"investing": "Investing",
+			"debt": "Debt",
+			"credit": "Credit",
+			"taxes": "Taxes",
+			"other": "Other"
+		},
+		"minRead": "{{count}} min read",
+		"proBadge": "PRO",
+		"noArticles": "No {{category}} articles yet",
+		"noArticlesGeneric": "No articles yet",
+		"checkBackSoon": "Check back soon",
+		"lockedTitle": "This is a Pro article",
+		"lockedSubtitle": "Upgrade to unlock the full Financial Literacy library, including this one.",
+		"upgradeButton": "Upgrade to Pro",
+		"dashboardTeaserTitle": "Grow your financial knowledge",
+		"seeAll": "See all"
 	}
 }

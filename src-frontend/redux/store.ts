@@ -1,4 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
+import articlesReducer from './slices/articles/articlesSlice';
 import categoriesReducer from './slices/categories/categoriesSlice';
 import dashboardReducer from './slices/dashboard/dashboardSlice';
 import goalsReducer from './slices/goals/goalsSlice';
@@ -15,6 +16,7 @@ export const store = configureStore({
 		dashboard: dashboardReducer,
 		goals: goalsReducer,
 		insights: insightsReducer,
+		articles: articlesReducer,
 	},
 });
 

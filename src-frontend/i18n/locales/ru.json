@@ -193,6 +193,7 @@
 		"editProfile": "Редактировать профиль",
 		"settings": "Настройки",
 		"subscription": "Подписка",
+		"knowledgeBase": "База знаний",
 		"help": "Помощь"
 	},
 	"settings": {
@@ -243,5 +244,28 @@
 		"faq4Question": "Безопасны ли мои финансовые данные?",
 		"faq4Answer": "Ваши данные хранятся безопасно и никогда не передаются третьим лицам.",
 		"contactSupport": "Связаться с поддержкой"
+	},
+	"knowledgeBase": {
+		"title": "База знаний",
+		"all": "Все",
+		"categories": {
+			"budgeting": "Бюджет",
+			"saving": "Накопления",
+			"investing": "Инвестиции",
+			"debt": "Долги",
+			"credit": "Кредит",
+			"taxes": "Налоги",
+			"other": "Другое"
+		},
+		"minRead": "{{count}} мин чтения",
+		"proBadge": "PRO",
+		"noArticles": "Пока нет статей в категории «{{category}}»",
+		"noArticlesGeneric": "Статей пока нет",
+		"checkBackSoon": "Загляните позже",
+		"lockedTitle": "Это статья для Pro",
+		"lockedSubtitle": "Оформите Pro, чтобы открыть полную библиотеку статей о финансовой грамотности, включая эту.",
+		"upgradeButton": "Перейти на Pro",
+		"dashboardTeaserTitle": "Развивайте финансовую грамотность",
+		"seeAll": "Смотреть все"
 	}
 }

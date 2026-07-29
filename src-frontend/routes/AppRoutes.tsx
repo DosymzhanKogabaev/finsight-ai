@@ -2,11 +2,13 @@ import { Route, Routes } from 'react-router-dom';
 import {
 	Account,
 	Analytics,
+	ArticleReader,
 	Categories,
 	Dashboard,
 	Goals,
 	Help,
 	Home,
+	KnowledgeBase,
 	Profile,
 	Settings,
 	SignIn,
@@ -114,6 +116,22 @@ export const AppRoutes = () => {
 				element={
 					<ProtectedRoute>
 						<Help />
+					</ProtectedRoute>
+				}
+			/>
+			<Route
+				path={MainRoutes.KNOWLEDGE_BASE}
+				element={
+					<ProtectedRoute>
+						<KnowledgeBase />
+					</ProtectedRoute>
+				}
+			/>
+			<Route
+				path={MainRoutes.ARTICLE}
+				element={
+					<ProtectedRoute>
+						<ArticleReader />
 					</ProtectedRoute>
 				}
 			/>

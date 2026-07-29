@@ -3,8 +3,9 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined';
 import { Accordion, AccordionDetails, AccordionSummary, Box, IconButton, Typography, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
 import { MenuRow } from '../components/common/MenuRow';
+import { useBackNavigate } from '../hooks/useBackNavigate';
+import { MainRoutes } from '../routes/routes/main';
 
 const FAQ_KEYS = [
 	{ question: 'help.faq1Question', answer: 'help.faq1Answer' },
@@ -16,12 +17,12 @@ const FAQ_KEYS = [
 export const Help = () => {
 	const { t } = useTranslation();
 	const theme = useTheme();
-	const navigate = useNavigate();
+	const handleBack = useBackNavigate(MainRoutes.ACCOUNT);
 
 	return (
 		<Box sx={{ pb: 2 }}>
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 2 }}>
-				<IconButton onClick={() => navigate(-1)} size="small">
+				<IconButton onClick={handleBack} size="small">
 					<ChevronLeftIcon />
 				</IconButton>
 				<Typography variant="h1">{t('help.title')}</Typography>

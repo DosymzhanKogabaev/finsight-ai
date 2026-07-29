@@ -4,9 +4,10 @@ import { Box, Button, Card, CardContent, Chip, IconButton, Tooltip, Typography, 
 import { alpha } from '@mui/material/styles';
 import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useBackNavigate } from '../hooks/useBackNavigate';
 import { useAppSelector } from '../redux/hooks';
 import { selectCurrentUser } from '../redux/slices/user/userSlice';
+import { MainRoutes } from '../routes/routes/main';
 import { formatShortDate } from '../utils';
 
 const PerkItem = ({ children }: { children: ReactNode }) => {
@@ -31,14 +32,14 @@ const PerkItem = ({ children }: { children: ReactNode }) => {
 export const Subscription = () => {
 	const { t } = useTranslation();
 	const theme = useTheme();
-	const navigate = useNavigate();
+	const handleBack = useBackNavigate(MainRoutes.ACCOUNT);
 	const currentUser = useAppSelector(selectCurrentUser);
 	const isPro = currentUser?.subscription_plan === 'pro';
 
 	return (
 		<Box sx={{ pb: 2 }}>
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 2 }}>
-				<IconButton onClick={() => navigate(-1)} size="small">
+				<IconButton onClick={handleBack} size="small">
 					<ChevronLeftIcon />
 				</IconButton>
 				<Typography variant="h1">{t('subscription.title')}</Typography>

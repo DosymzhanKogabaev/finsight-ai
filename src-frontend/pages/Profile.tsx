@@ -10,16 +10,18 @@ import { useNavigate } from 'react-router-dom';
 import { MenuRow } from '../components/common/MenuRow';
 import { UserAvatar } from '../components/common/UserAvatar';
 import { EditProfileModal } from '../components/profile/EditProfileModal';
+import { useBackNavigate } from '../hooks/useBackNavigate';
 import { getMe } from '../redux/slices/user/asyncReducers';
 import { logout, selectCurrentUser } from '../redux/slices/user/userSlice';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
-import { AuthRoutes } from '../routes/routes';
+import { AuthRoutes, MainRoutes } from '../routes/routes';
 import { getErrorMessage, isAuthError } from '../utils';
 
 export const Profile = () => {
 	const { t } = useTranslation();
 	const theme = useTheme();
 	const navigate = useNavigate();
+	const handleBack = useBackNavigate(MainRoutes.ACCOUNT);
 	const dispatch = useAppDispatch();
 	const currentUser = useAppSelector(selectCurrentUser);
 	const [loading, setLoading] = useState(true);
@@ -74,7 +76,7 @@ export const Profile = () => {
 	return (
 		<Box sx={{ pb: 2 }}>
 			<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 2 }}>
-				<IconButton onClick={() => navigate(-1)} size="small">
+				<IconButton onClick={handleBack} size="small">
 					<ChevronLeftIcon />
 				</IconButton>
 				<Typography variant="h1">{t('profile.title')}</Typography>
