@@ -1,6 +1,6 @@
 import { ArticleListItem } from '@/shared';
 import { getPublishedArticles } from '@/src-backend/apps/articles/api/services/article';
-import { handleError, UnauthorizedException } from '@/src-backend/apps/common';
+import { handleError, parseRequestLanguage, UnauthorizedException } from '@/src-backend/apps/common';
 import { OpenAPIRoute } from 'chanfana';
 import { IRequest } from 'itty-router';
 import { z } from 'zod';
@@ -56,7 +56,7 @@ export class PrivateGetArticlesAPI extends OpenAPIRoute {
 			const data = await this.getValidatedData<typeof this.schema>();
 			const query = data.query as { category?: ArticleListItem['category'] };
 
-			const articles = await getPublishedArticles(env, request.user.user_id, query.category);
+			const articles = await getPublishedArticles(env, request.user.user_id, parseRequestLanguage(request), query.category);
 
 			return Response.json(articles);
 		} catch (error) {

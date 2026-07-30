@@ -4,6 +4,8 @@ export type Article = typeof articlesSchema.$inferSelect;
 
 export type ArticleCategory = 'budgeting' | 'saving' | 'investing' | 'debt' | 'credit' | 'taxes' | 'other';
 
+export const ARTICLE_CATEGORIES: ArticleCategory[] = ['budgeting', 'saving', 'investing', 'debt', 'credit', 'taxes', 'other'];
+
 // is_premium is stored as a raw 0/1 integer (matching the users.email_verified
 // convention) but exposed to the frontend as a real boolean, like
 // email_notifications_enabled on UserMeResponse.

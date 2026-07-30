@@ -1,7 +1,7 @@
 import { ArticleCategory } from '@/shared';
 import { alpha, Theme } from '@mui/material/styles';
 
-export const ARTICLE_CATEGORIES: ArticleCategory[] = ['budgeting', 'saving', 'investing', 'debt', 'credit', 'taxes', 'other'];
+export { ARTICLE_CATEGORIES } from '@/shared';
 
 const getArticleCategoryMainColor = (theme: Theme, category: ArticleCategory): string => {
 	switch (category) {

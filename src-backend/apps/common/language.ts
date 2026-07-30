@@ -16,21 +16,31 @@ export function parseRequestLanguage(request: Request): AppLanguage {
 }
 
 /**
- * Default (system) categories store `name` as a JSON blob keyed by locale,
- * e.g. {"en": "Food & Dining", "ru": "...", "kk": "..."}. User-owned
- * categories (including per-goal goal_contribution categories) always keep a
- * plain string, since user-entered text is never auto-translated.
+ * Shared resolver for system-owned text stored as a JSON blob keyed by
+ * locale, e.g. {"en": "Food & Dining", "ru": "...", "kk": "..."}. Falls back
+ * to English, then whatever locale is present, then the raw value itself —
+ * the last case covers content that predates JSON-blob localization (a
+ * plain string that isn't valid JSON).
+ */
+export function resolveLocalizedText(rawValue: string, language: AppLanguage): string {
+	try {
+		const values = JSON.parse(rawValue) as Record<string, string>;
+		return values[language] ?? values.en ?? Object.values(values)[0] ?? rawValue;
+	} catch {
+		return rawValue;
+	}
+}
+
+/**
+ * Default (system) categories store `name` as a JSON blob keyed by locale
+ * (see resolveLocalizedText). User-owned categories (including per-goal
+ * goal_contribution categories) always keep a plain string, since
+ * user-entered text is never auto-translated.
  */
 export function resolveCategoryName(rawName: string, categoryUserId: number | null, language: AppLanguage): string {
 	if (categoryUserId !== null) {
 		return rawName;
 	}
 
-	try {
-		const names = JSON.parse(rawName) as Record<string, string>;
-		return names[language] ?? names.en ?? Object.values(names)[0] ?? rawName;
-	} catch {
-		// Defensive: a system category that hasn't been migrated to JSON yet.
-		return rawName;
-	}
+	return resolveLocalizedText(rawName, language);
 }

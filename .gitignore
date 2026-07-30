@@ -166,3 +166,6 @@ dist
 !.env.example
 .wrangler/
 .env.local
+
+# Knowledge Base article drafts (FIN-60) — working files, not source
+scripts/drafts/

@@ -1,6 +1,7 @@
 import { Article, ArticleCategory, ArticleListItem, ArticleResponse } from '@/shared';
 import { ArticleNotFoundException } from '@/src-backend/apps/articles/exceptions/article';
 import { getUserById } from '@/src-backend/apps/auth/api/services/user';
+import { AppLanguage, resolveLocalizedText } from '@/src-backend/apps/common';
 import { initDbConnect } from '@/src-backend/db';
 
 const EXCERPT_MAX_LENGTH = 200;
@@ -26,14 +27,34 @@ async function resolveIsPro(env: Env, userId: number): Promise<boolean> {
 	return user?.subscription_plan === 'pro';
 }
 
-function toListItem(row: Pick<Article, 'id' | 'title' | 'slug' | 'category' | 'body' | 'reading_time_minutes' | 'is_premium' | 'published_at'>, isPro: boolean): ArticleListItem {
+// title/body are stored as a JSON blob keyed by locale (matching the
+// categories.name convention — see resolveLocalizedText), so every read path
+// needs to resolve them before anything downstream (e.g. the excerpt, which
+// must be built from the resolved, correct-language body).
+function resolveArticleText(
+	row: Pick<Article, 'title' | 'body'>,
+	language: AppLanguage
+): { title: string; body: string } {
+	return {
+		title: resolveLocalizedText(row.title, language),
+		body: resolveLocalizedText(row.body, language),
+	};
+}
+
+function toListItem(
+	row: Pick<Article, 'id' | 'title' | 'slug' | 'category' | 'body' | 'reading_time_minutes' | 'is_premium' | 'published_at'>,
+	isPro: boolean,
+	language: AppLanguage
+): ArticleListItem {
 	const isPremium = row.is_premium === 1;
+	const { title, body } = resolveArticleText(row, language);
+
 	return {
 		id: row.id,
-		title: row.title,
+		title,
 		slug: row.slug,
 		category: row.category as ArticleCategory,
-		excerpt: buildExcerpt(row.body),
+		excerpt: buildExcerpt(body),
 		reading_time_minutes: row.reading_time_minutes,
 		is_premium: isPremium,
 		is_locked: isPremium && !isPro,
@@ -41,7 +62,12 @@ function toListItem(row: Pick<Article, 'id' | 'title' | 'slug' | 'category' | 'b
 	};
 }
 
-export async function getPublishedArticles(env: Env, userId: number, category?: ArticleCategory): Promise<ArticleListItem[]> {
+export async function getPublishedArticles(
+	env: Env,
+	userId: number,
+	language: AppLanguage,
+	category?: ArticleCategory
+): Promise<ArticleListItem[]> {
 	const db = initDbConnect(env);
 	const d1Client = db.$client;
 
@@ -69,10 +95,10 @@ export async function getPublishedArticles(env: Env, userId: number, category?: 
 			.all<Article>(),
 	]);
 
-	return (results.results || []).map((row) => toListItem(row, isPro));
+	return (results.results || []).map((row) => toListItem(row, isPro, language));
 }
 
-export async function getPublishedArticleBySlug(env: Env, userId: number, slug: string): Promise<ArticleResponse> {
+export async function getPublishedArticleBySlug(env: Env, userId: number, slug: string, language: AppLanguage): Promise<ArticleResponse> {
 	const db = initDbConnect(env);
 	const d1Client = db.$client;
 
@@ -96,10 +122,11 @@ export async function getPublishedArticleBySlug(env: Env, userId: number, slug: 
 		throw new ArticleNotFoundException();
 	}
 
-	const listItem = toListItem(row, isPro);
+	const listItem = toListItem(row, isPro, language);
+	const { body } = resolveArticleText(row, language);
 
 	return {
 		...listItem,
-		body: listItem.is_locked ? null : row.body,
+		body: listItem.is_locked ? null : body,
 	};
 }

@@ -1,6 +1,6 @@
 import { ArticleResponse } from '@/shared';
 import { getPublishedArticleBySlug } from '@/src-backend/apps/articles/api/services/article';
-import { handleError, UnauthorizedException } from '@/src-backend/apps/common';
+import { handleError, parseRequestLanguage, UnauthorizedException } from '@/src-backend/apps/common';
 import { OpenAPIRoute } from 'chanfana';
 import { IRequest } from 'itty-router';
 import { z } from 'zod';
@@ -50,7 +50,7 @@ export class PrivateGetArticleAPI extends OpenAPIRoute {
 
 			const data = await this.getValidatedData<typeof this.schema>();
 
-			const article = await getPublishedArticleBySlug(env, request.user.user_id, data.params.slug);
+			const article = await getPublishedArticleBySlug(env, request.user.user_id, data.params.slug, parseRequestLanguage(request));
 
 			return Response.json(article);
 		} catch (error) {
