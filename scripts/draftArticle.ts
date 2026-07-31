@@ -25,13 +25,22 @@ const LOCALIZED_CONTENT_SCHEMA = z.object({
 	body: z.string(),
 });
 
+// reading_time_minutes is deliberately NOT asked of the model — it reliably
+// over-estimates (every draft came back "4" regardless of actual length).
+// It's computed from the English word count instead, see estimateReadingTime.
 const DRAFT_SCHEMA = z.object({
 	slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'slug must be lowercase, hyphen-separated'),
-	reading_time_minutes: z.number().int().positive(),
 	en: LOCALIZED_CONTENT_SCHEMA,
 	ru: LOCALIZED_CONTENT_SCHEMA,
 	kk: LOCALIZED_CONTENT_SCHEMA,
 });
+
+const WORDS_PER_MINUTE = 200;
+
+function estimateReadingTime(englishBody: string): number {
+	const words = englishBody.trim().split(/\s+/).filter(Boolean).length;
+	return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
+}
 
 const SYSTEM_PROMPT = `You are drafting a short article for FinSight AI's Financial Literacy Knowledge Base, a
 personal finance app's in-app reading library. The app supports English, Russian, and Kazakh — write the
@@ -47,16 +56,38 @@ in every language:
 - "- " bullet list items where a list is genuinely clearer than prose.
 - "**bold**" for the handful of terms/phrases that most deserve emphasis — don't overuse it.
 
+AUDIENCE AND JURISDICTION — this is Kazakhstan, not the United States. Get this right:
+- Money examples use tenge (₸), never dollars or euros. Use realistic Kazakhstani figures — a monthly
+  salary is in the hundreds of thousands of tenge (e.g. ₸450,000), not a dollar-sized number relabelled
+  with a ₸ sign. Keep the SAME tenge figures across all three languages.
+- Do not reference US-specific institutions or products: no FICO scores, IRS, 401(k), Roth/IRA, FDIC,
+  W-2/1099, Social Security. Prefer locally meaningful equivalents or keep it generic.
+- Well-known international reference points (the S&P 500 as an example of an index, global market
+  averages) are fine — just don't present US rules, rates, or agencies as the reader's own system.
+
+KAZAKH TAX RULES — a new Tax Code took effect on 1 January 2026 and changed these. Your training data
+likely predates it, so trust the following over what you recall, and never describe pre-2026 rules as
+current:
+- Individual income tax is PROGRESSIVE, not flat: a lower rate applies up to an annual threshold and a
+  higher rate applies only to income above it. (Do not say Kazakhstan has a single flat rate.)
+- Only the portion above the threshold is taxed at the higher rate — crossing it never re-taxes income
+  already below it.
+- Still deductible: a basic monthly deduction, mandatory pension contributions, and mandatory social
+  health insurance contributions. Certain categories (e.g. disability groups, war veterans) get an
+  additional social deduction.
+- ABOLISHED from 1 January 2026 — never tell a reader they can claim these: mortgage interest relief,
+  medical expense deductions, and deductions for voluntary pension contributions.
+- Do NOT print the actual statutory numbers — no rate percentages, no MCI thresholds, no deduction
+  limits, no contribution percentages. They are re-set periodically and would go stale in the article.
+  Explain the mechanism, use clearly illustrative round tenge figures where an example helps, and tell
+  the reader to check the current official figures.
+
 Content: concise, accurate, and specific to the given topic. No filler, no restating the topic as an
 intro sentence, no "consult a financial advisor" hedging unless the topic genuinely warrants a disclaimer.
-Write for a financially-literate-but-not-expert reader. Do not localize currency amounts or examples
-per-language (e.g. don't switch a dollar example to tenge for the Kazakh version) — keep the same examples
-across all three, since the app's own currency formatting is handled separately from article content.
+Write for a financially-literate-but-not-expert reader.
 
 slug: lowercase, hyphen-separated, derived from the ENGLISH title only (shared across all three languages
-as the article's URL identifier).
-reading_time_minutes: estimate at ~200 words/minute based on the English version; realistic values are
-typically 3-7 for this format.`;
+as the article's URL identifier).`;
 
 interface ParsedArgs {
 	topic: string;
@@ -93,7 +124,13 @@ async function main() {
 		throw new Error('ANTHROPIC_API_KEY not found in .dev.vars');
 	}
 
-	const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+	// Generating three languages in one response is a long request — the SDK's
+	// default timeout tripped repeatedly when drafting articles back to back.
+	const client = new Anthropic({
+		apiKey: process.env.ANTHROPIC_API_KEY,
+		timeout: 10 * 60 * 1000,
+		maxRetries: 4,
+	});
 
 	console.log(`Drafting "${topic}" (${category}) in en/ru/kk...`);
 
@@ -110,12 +147,12 @@ async function main() {
 		process.exit(1);
 	}
 
-	const { slug, reading_time_minutes, en, ru, kk } = response.parsed_output;
+	const { slug, en, ru, kk } = response.parsed_output;
 
 	const draft: ArticleDraft = {
 		slug,
 		category,
-		reading_time_minutes,
+		reading_time_minutes: estimateReadingTime(en.body),
 		is_premium: premium,
 		content: { en, ru, kk },
 	};
