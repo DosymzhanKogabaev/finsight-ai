@@ -2,7 +2,7 @@ import { IRequest } from 'itty-router';
 import apiRouter from './apps/apiRouter';
 import docsRouter from './apps/docsRouter';
 import { RateLimiter } from './durable-objects/rateLimiter';
-import { runScheduledJobs } from './jobs';
+import { runScheduledJobsOrThrow } from './jobs';
 import { composeMiddlewares, Middleware } from './middlewareComposer';
 import { cdnMiddleware, optionsMiddleware, serveAssetsMiddleware } from './middlewares';
 import auth from './middlewares/jwtAuth';
@@ -133,13 +133,15 @@ export default {
 	 * expression that fired — dispatch decides which jobs that means.
 	 *
 	 * Wrapped in waitUntil so the runtime keeps the invocation alive for the
-	 * full run rather than tearing down when this function returns.
+	 * full run rather than tearing down when this function returns. The
+	 * promise intentionally rejects when any job failed — that is what marks
+	 * the run as failed in the Cron Trigger "Past Events" table.
 	 *
 	 * Test locally with:
 	 *   npx wrangler dev --test-scheduled
 	 *   curl "http://localhost:8787/__scheduled?cron=0+6+*+*+*"
 	 */
 	async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-		ctx.waitUntil(runScheduledJobs(controller.cron, env, ctx));
+		ctx.waitUntil(runScheduledJobsOrThrow(controller.cron, env, ctx));
 	},
 };

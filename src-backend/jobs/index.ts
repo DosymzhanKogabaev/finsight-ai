@@ -21,12 +21,12 @@ export const CRON_DAILY = '0 6 * * *';
 export const SCHEDULED_JOBS: ScheduledJob[] = [];
 
 /**
- * Runs everything registered for a given cron expression.
+ * Runs everything registered for a given cron expression and reports how each
+ * one went. Never throws — a failing job is a result, not an exception, so one
+ * bad job cannot stop the others or hide their outcomes.
  *
- * Jobs are isolated from each other: one throwing does not stop the rest, and
- * the handler never rethrows, because a cron invocation has no caller to
- * report to — a thrown error would just be an opaque failure in the dashboard.
- * Failures surface as logged results instead.
+ * This deliberately does not decide what a failure *means*; see
+ * runScheduledJobsOrThrow for the variant the Worker actually schedules.
  *
  * Jobs run sequentially. These share one Worker invocation with a CPU budget,
  * and every planned job is D1/LLM-bound rather than latency-critical, so
@@ -61,4 +61,30 @@ export async function runScheduledJobs(cron: string, env: Env, ctx: ExecutionCon
 	console.log(`[cron ${cron}] ran ${results.length} job(s), ${failed} failed`);
 
 	return results;
+}
+
+/**
+ * What the Worker schedules. Runs the jobs, then rejects if any of them
+ * failed.
+ *
+ * The rejection is load-bearing, not decoration: Cloudflare records the first
+ * failing `ctx.waitUntil` promise as the status in the Cron Trigger "Past
+ * Events" table, and reports success otherwise. Resolving unconditionally —
+ * which is what swallowing every error would do — makes that table show green
+ * forever no matter how badly a run went, and takes the platform's own
+ * failure signal away with it.
+ *
+ * Per-job isolation still holds: every job gets to run, and every outcome is
+ * logged. Only the run's overall verdict propagates.
+ */
+export async function runScheduledJobsOrThrow(cron: string, env: Env, ctx: ExecutionContext): Promise<void> {
+	const results = await runScheduledJobs(cron, env, ctx);
+	const failed = results.filter((r) => !r.ok);
+
+	if (failed.length > 0) {
+		throw new Error(
+			`[cron ${cron}] ${failed.length} of ${results.length} job(s) failed: ` +
+				failed.map((r) => `${r.name} (${r.error ?? 'unknown error'})`).join('; '),
+		);
+	}
 }
