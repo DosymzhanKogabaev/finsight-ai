@@ -17,7 +17,8 @@
 		"kb:draft": "tsx scripts/draftArticle.ts",
 		"kb:publish": "tsx scripts/publishArticle.ts",
 		"kb:backfill-translations": "tsx scripts/backfillArticleTranslations.ts",
-		"kb:typecheck": "tsc --noEmit -p scripts/tsconfig.json"
+		"kb:typecheck": "tsc --noEmit -p scripts/tsconfig.json",
+		"email:test": "tsx scripts/sendTestEmail.ts"
 	},
 	"devDependencies": {
 		"@cloudflare/vitest-pool-workers": "^0.8.19",

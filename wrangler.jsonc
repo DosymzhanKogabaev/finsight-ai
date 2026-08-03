@@ -23,7 +23,10 @@
 	],
 	"vars": {
 		"ACCESS_TOKEN_EXPIRES_IN": 3600,
-		"REFRESH_TOKEN_EXPIRES_IN": 604800
+		"REFRESH_TOKEN_EXPIRES_IN": 604800,
+		// Must be an address on a domain verified in Resend, otherwise every
+		// send is rejected. The RESEND_API_KEY secret pairs with this.
+		"EMAIL_FROM": "FinSight AI <onboarding@resend.dev>"
 	},
 	"kv_namespaces": [
 		{

@@ -3,16 +3,23 @@ export type AppLanguage = 'en' | 'ru' | 'kk';
 const SUPPORTED_LANGUAGES: readonly AppLanguage[] = ['en', 'ru', 'kk'];
 
 /**
+ * Narrows any locale-ish string to a supported app language, e.g. the
+ * region-tagged `users.locale` values ("ru-RU" -> "ru"). Falls back to 'en'.
+ * Used off the request path — e.g. emails, which are sent from cron jobs and
+ * background work where there is no Accept-Language header to read.
+ */
+export function normalizeLanguage(locale: string | null | undefined): AppLanguage {
+	const primary = locale?.trim().split('-')[0]?.toLowerCase();
+	return (SUPPORTED_LANGUAGES as readonly string[]).includes(primary ?? '') ? (primary as AppLanguage) : 'en';
+}
+
+/**
  * Reads the app language from the Accept-Language header the frontend already
  * sends on every request (ApiClient always attaches i18n.language). Falls back
  * to 'en' for missing/unsupported values.
  */
 export function parseRequestLanguage(request: Request): AppLanguage {
-	const header = request.headers.get('Accept-Language');
-	if (!header) return 'en';
-
-	const primary = header.split(',')[0]?.trim().split('-')[0]?.toLowerCase();
-	return (SUPPORTED_LANGUAGES as readonly string[]).includes(primary ?? '') ? (primary as AppLanguage) : 'en';
+	return normalizeLanguage(request.headers.get('Accept-Language')?.split(',')[0]);
 }
 
 /**

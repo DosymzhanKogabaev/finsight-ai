@@ -1,3 +1,6 @@
 TURNSTILE_SECRET_KEY="string"
 JWT_SECRET_TOKEN="string"
 ANTHROPIC_API_KEY="string"
+# Resend API key (https://resend.com/api-keys). Sending also requires a
+# verified domain and EMAIL_FROM set in wrangler.jsonc.
+RESEND_API_KEY="string"

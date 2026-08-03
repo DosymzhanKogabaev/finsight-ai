@@ -9,7 +9,15 @@
 		"skipLibCheck": true,
 		"esModuleInterop": true,
 		"noEmit": true,
-		"forceConsistentCasingInFileNames": true
+		"forceConsistentCasingInFileNames": true,
+		// sendTestEmail.ts exercises the real Worker email service rather than
+		// re-implementing it, so it needs the same "@/..." aliases the app uses.
+		"baseUrl": "..",
+		"paths": {
+			"@/src-backend/*": ["src-backend/*"],
+			"@/shared": ["shared"],
+			"@/shared/*": ["shared/*"]
+		}
 	},
 	"include": ["**/*.ts"]
 }
