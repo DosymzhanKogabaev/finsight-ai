@@ -13,6 +13,14 @@
 	"observability": {
 		"enabled": true
 	},
+	// Cron Triggers (FIN-67). Every expression here invokes the Worker's
+	// scheduled() handler, which dispatches to the jobs registered for it in
+	// src-backend/jobs — adding a job means registering it against one of
+	// these, or adding a new expression here alongside it.
+	// 06:00 UTC is 11:00 in Kazakhstan (UTC+5).
+	"triggers": {
+		"crons": ["0 6 * * *"]
+	},
 	"d1_databases": [
 		{
 			"binding": "DB_D1",

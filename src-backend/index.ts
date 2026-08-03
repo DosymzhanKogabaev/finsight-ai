@@ -2,6 +2,7 @@ import { IRequest } from 'itty-router';
 import apiRouter from './apps/apiRouter';
 import docsRouter from './apps/docsRouter';
 import { RateLimiter } from './durable-objects/rateLimiter';
+import { runScheduledJobs } from './jobs';
 import { composeMiddlewares, Middleware } from './middlewareComposer';
 import { cdnMiddleware, optionsMiddleware, serveAssetsMiddleware } from './middlewares';
 import auth from './middlewares/jwtAuth';
@@ -124,5 +125,21 @@ export default {
 			const errorResponse = new Response('Server error', { status: 500 });
 			return applyCors(errorResponse, request);
 		}
+	},
+
+	/**
+	 * Cron Triggers entry point (FIN-67). Cloudflare invokes this once per
+	 * declared expression in wrangler.jsonc `triggers.crons`, passing the
+	 * expression that fired — dispatch decides which jobs that means.
+	 *
+	 * Wrapped in waitUntil so the runtime keeps the invocation alive for the
+	 * full run rather than tearing down when this function returns.
+	 *
+	 * Test locally with:
+	 *   npx wrangler dev --test-scheduled
+	 *   curl "http://localhost:8787/__scheduled?cron=0+6+*+*+*"
+	 */
+	async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+		ctx.waitUntil(runScheduledJobs(controller.cron, env, ctx));
 	},
 };
